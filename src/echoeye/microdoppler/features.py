@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 
 from echoeye.microdoppler.stft import (
+    F_BPF,
     FS_SLOW,
     spectral_bandwidth,
     spectral_centroid,
@@ -33,6 +34,21 @@ DOMAIN_GAP_NOTE = (
 
 SOURCE_DATASET = "synthetic_5g_nr"
 
+# Explicit label groups — never substring matching. The Phase 1 demo used
+# `"rotor" in label`, which also matches "no_rotor" and silently put the
+# baseline in the training split.
+SYNTHETIC_LABELS = frozenset({"rotor", "no_rotor"})
+
+
+def split_for_label(label: str) -> str:
+    """Train/test split for the S9 evidence rows (explicit label groups)."""
+    return "train" if label in SYNTHETIC_LABELS else "test"
+
+
+def recording_for_label(label: str) -> str:
+    """Recording provenance: synthetic rows are not `iq_L2`."""
+    return "synth" if label in SYNTHETIC_LABELS else "iq_L2"
+
 
 def build_features(
     S: np.ndarray,
@@ -47,8 +63,20 @@ def build_features(
     fc_hz: float = 3.75e9,
     flight_id: str = "S-0001",
     quality: str = "OK",
+    fs_slow: float = FS_SLOW,
+    f_bpf_hz: float = F_BPF,
+    rotor_blades: int | None = None,
+    rotor_rpm: float | None = None,
+    blade_radius_m: float | None = None,
+    pitch_deg: float | None = None,
+    window: str = "hann",
 ) -> dict:
-    """Extract features, save the spectrogram .npy, and return the contract row."""
+    """Extract features, save the spectrogram .npy, and return the contract row.
+
+    Phase 2 adds the actual ``fs_slow`` (never a hard-coded constant), the
+    rotor BPF, the blade radius/pitch, and the STFT window so the AI track can
+    reconstruct how every number was produced.
+    """
     out = Path(out_dir)
     spec_dir = out / "spectrograms"
     spec_dir.mkdir(parents=True, exist_ok=True)
@@ -69,7 +97,13 @@ def build_features(
         "fc_hz": float(fc_hz),
         "nperseg": int(nperseg),
         "overlap": int(overlap),
-        "fs_slow": float(FS_SLOW),
+        "fs_slow": float(fs_slow),
+        "f_bpf_hz": float(f_bpf_hz),
+        "rotor_blades": None if rotor_blades is None else int(rotor_blades),
+        "rotor_rpm": None if rotor_rpm is None else float(rotor_rpm),
+        "blade_radius_m": None if blade_radius_m is None else float(blade_radius_m),
+        "pitch_deg": None if pitch_deg is None else float(pitch_deg),
+        "window": str(window),
         "feature_path": f"spectrograms/{spec_name}",
         "label": label,
         "quality": quality,

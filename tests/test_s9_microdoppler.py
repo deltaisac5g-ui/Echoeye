@@ -32,7 +32,12 @@ from echoeye.microdoppler.stft import (
     synth_no_rotor,
     synth_rotor,
 )
-from echoeye.microdoppler.features import build_features, write_features_parquet
+from echoeye.microdoppler.features import (
+    build_features,
+    recording_for_label,
+    split_for_label,
+    write_features_parquet,
+)
 
 TOL_CENTROID_HZ = 5.0
 
@@ -248,3 +253,46 @@ def test_write_features_parquet_empty_rows_raises():
     """bug-hunt finding: empty rows wrote an empty-column parquet silently."""
     with pytest.raises(ValueError, match="no feature rows"):
         write_features_parquet([], "should_not_exist.parquet")
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Phase 2 contract hygiene (actual fs_slow, rotor fields, explicit split)
+# ─────────────────────────────────────────────────────────────────────────────
+
+def test_phase2_feature_contract_records_actual_values(tmp_path):
+    """The contract carries the ACTUAL fs_slow and the rotor parameters."""
+    f, _, S = spectrogram(synth_no_rotor(f_doppler_hz=FD_OFFICIAL,
+                                         fs_slow=FS_SLOW, n_samples=2000), FS_SLOW)
+    feat = build_features(
+        S=S, f_axis=f, sample_id="S-0001-rotor-p2", recording_id="synth",
+        label="rotor", split="train", out_dir=tmp_path,
+        fs_slow=2000.0, f_bpf_hz=100.0, rotor_blades=2, rotor_rpm=3000.0,
+        blade_radius_m=0.06, pitch_deg=15.0, window="hann",
+    )
+    assert feat["fs_slow"] == 2000.0
+    assert feat["f_bpf_hz"] == 100.0
+    assert feat["rotor_blades"] == 2
+    assert feat["rotor_rpm"] == 3000.0
+    assert feat["blade_radius_m"] == 0.06
+    assert feat["pitch_deg"] == 15.0
+    assert feat["window"] == "hann"
+
+
+def test_label_split_is_explicit_not_substring():
+    """Regression: `"rotor" in "no_rotor"` silently put the baseline in train."""
+    assert split_for_label("rotor") == "train"
+    assert split_for_label("no_rotor") == "train"
+    assert split_for_label("real") == "test"
+    assert recording_for_label("rotor") == "synth"
+    assert recording_for_label("no_rotor") == "synth"
+    assert recording_for_label("real") == "iq_L2"
+
+
+def test_spectrogram_window_option(tone_300hz):
+    _, _, hann_default = spectrogram(tone_300hz, FS_SLOW)
+    _, _, hann_explicit = spectrogram(tone_300hz, FS_SLOW, window="hann")
+    _, _, rectangular = spectrogram(tone_300hz, FS_SLOW, window="none")
+    assert np.array_equal(hann_default, hann_explicit)
+    assert not np.array_equal(hann_default, rectangular)
+    with pytest.raises(ValueError, match="unsupported window"):
+        spectrogram(tone_300hz, FS_SLOW, window="blackman")

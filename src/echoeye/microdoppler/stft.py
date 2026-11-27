@@ -25,16 +25,25 @@ F_BPF = 200.0             # Hz — N_blades(2) × RPM(6000) / 60 (scene.yaml rot
 WINDOW = "hann"
 
 
+def _window(name: str | None, n: int) -> np.ndarray:
+    if name is None or name == "none":
+        return np.ones(n)
+    if name == "hann":
+        return np.hanning(n)
+    raise ValueError(f"unsupported window {name!r} (use 'hann' or 'none')")
+
+
 def spectrogram(
     x: np.ndarray,
     fs_slow: float = FS_SLOW,
     nperseg: int = 256,
     overlap: int = 128,
+    window: str | None = WINDOW,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """STFT power spectrogram S = |STFT|² of the complex slow-time series.
 
     Returns (f_axis Hz, t_axis s, S) with S shape (n_freq, n_frames).
-    Hann window; frames advance by (nperseg - overlap) samples;
+    Hann window (default), frames advance by (nperseg - overlap) samples,
     t = center of each window (scipy convention).
     """
     x = np.asarray(x, dtype=np.complex128)
@@ -46,7 +55,7 @@ def spectrogram(
     if len(x) < nperseg:
         raise ValueError(f"signal shorter than nperseg ({len(x)} < {nperseg})")
 
-    win = np.hanning(nperseg)
+    win = _window(window, nperseg)
     n_frames = 1 + (len(x) - nperseg) // step
     S = np.empty((nperseg, n_frames), dtype=float)
     for i in range(n_frames):
@@ -96,7 +105,11 @@ def synth_rotor(
     harmonics: int = 2,
     seed: int = 42,
 ) -> np.ndarray:
-    """Synthetic rotor signature: carrier fD + sidebands at fD ± k·f_BPF.
+    """Phase 1 toy rotor: carrier fD + sidebands at fD ± k·f_BPF.
+
+    Phase 2 uses the physical blade-scatterer model in
+    ``echoeye.microdoppler.rotor``. This function is kept only for the
+    Phase 1 regression/ablation and must not be described as physical.
 
     Sideband amplitude decays as 0.5/k (BPF lines weaker than the carrier —
     the physics that keeps the carrier dominant in argmax); additive noise

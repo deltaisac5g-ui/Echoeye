@@ -36,11 +36,15 @@ from echoeye.microdoppler import (
     synth_no_rotor,
     synth_rotor,
 )
-from echoeye.microdoppler.features import write_features_parquet
+from echoeye.microdoppler.features import (
+    recording_for_label,
+    split_for_label,
+    write_features_parquet,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "processed"
-E06 = ROOT / "experiments" / "E06"
+E06 = ROOT / "experiments" / "E06" / "phase1_demo"
 nr = yaml.safe_load((ROOT / "configs" / "nr_config.yaml").read_text(encoding="utf-8"))
 scene = load_scene()
 
@@ -107,9 +111,14 @@ def main() -> int:
         ("S-0001-real-L2", "real", S_real, f),
     ]:
         feat = build_features(
-            S=Sx, f_axis=fx, sample_id=sample_id, recording_id="iq_L2",
-            label=label, split="train" if "rotor" in label else "test",
+            S=Sx, f_axis=fx, sample_id=sample_id,
+            recording_id=recording_for_label(label),
+            label=label, split=split_for_label(label),
             out_dir=OUT, nperseg=256, overlap=128,
+            fc_hz=scene["nr"]["fc_hz"], fs_slow=FS_SLOW, f_bpf_hz=f_bpf,
+            rotor_blades=rotor["blades"], rotor_rpm=rotor["rpm"],
+            blade_radius_m=rotor.get("radius_m"),
+            pitch_deg=rotor.get("pitch_deg"), window="hann",
         )
         features.append(feat)
         print(f"  {sample_id}: centroid={feat['centroid_hz']:+.1f} Hz  BW={feat['bandwidth_hz']:.1f} Hz  entropy={feat['entropy']}")
