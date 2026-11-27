@@ -1,0 +1,17 @@
+{
+ "experiment": "E06-rotor-ablation",
+ "scenario_id": "S-0001",
+ "seed": 42,
+ "f_bpf_hz": 200.0,
+ "rotor": {
+  "blades": 2,
+  "rpm": 6000.0
+ },
+ "stft": {
+  "nperseg": 256,
+  "overlap": 128,
+  "fs_slow": 1000.0,
+  "window": "hann"
+ },
+ "carrier_fD_hz": 182.5
+}

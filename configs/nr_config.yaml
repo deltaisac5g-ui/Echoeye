@@ -1,0 +1,40 @@
+stage: S3-waveform
+scenario_id: S-0001
+seed: 42
+fc_hz: 3750000000.0
+scs_khz: 30.0
+bw_hz: 100000000.0
+n_fft: 4096
+n_fft_scene_declared: 4096
+n_fft_scene_fits_own_bw: true
+n_fft_deviation: null
+numerology_mu: 1
+n_sym: 14
+fs_hz: 122880000.0
+slot_duration_s: 0.0005
+cyclic_prefix: normal
+cp_normal_samples: 288
+cp_long_samples: 352
+cp_long_symbol_indices:
+- 0
+total_tx_samples: 61440
+occupied_bw_hz: 97920000.0
+srs:
+  n_rb: 272
+  comb: 2
+  comb_offset: 0
+  symbol_index: 13
+  sequence_id: 0
+  group_index_u: 0
+  pilot_count: 1632
+  active_symbols:
+  - 13
+loopback:
+  evm: 3.361616897582346e-16
+  evm_limit: 1.0e-06
+  evm_percent: 3.361616897582346e-14
+files:
+  tx_samples: data/processed/tx_samples.npy
+  srs_grid: data/processed/srs_grid.npy
+  pilot_positions: data/processed/srs_pilot_positions.npy
+  srs_sequence: data/processed/srs_sequence.npy

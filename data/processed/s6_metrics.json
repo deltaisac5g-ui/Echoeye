@@ -1,0 +1,65 @@
+{
+  "delay": {
+    "tau_median_err_ns": 0.007374019400351406
+  },
+  "doppler_law": {
+    "cfo_hz": -300.0,
+    "key_hz": 180.515299,
+    "post_sync_hz": 180.51365542255962,
+    "pre_sync_hz": -119.48565467670385
+  },
+  "gates": {
+    "Doppler post-sync = key (law satisfied)": true,
+    "Doppler pre-sync biased by \u0394f (law measured)": true,
+    "NMSE < 0.01 on L1 (parametric)": true,
+    "NMSE < 0.01 on L2-synced (parametric)": true,
+    "PLAN DoD: NMSE < 0.01 on L0 (parametric)": true,
+    "correction improves vs un-corrected (plan)": true,
+    "residual CFO < 5 Hz": true,
+    "residual SFO < 0.005 ppm": true,
+    "snapshot-LS floor = 1/SNR_pilot (physics, \u00b11.5 dB)": true,
+    "sync keys match plan equations": true,
+    "timing sub-sample (median err < 0.1 sample)": true,
+    "\u03c4\u0302 median error < 5 ns": true
+  },
+  "mode": "const_v",
+  "nmse": {
+    "L0": {
+      "ls_aligned_db": -18.997000672295542,
+      "model_aligned_db": -49.436419301543275,
+      "snr_pilot_db": 18.996120228809115
+    },
+    "L1": {
+      "ls_aligned_db": -13.547987704445623,
+      "model_aligned_db": -44.03419863109002
+    },
+    "L2_no_sync": {
+      "ls_aligned_db": 0.19760809668546706
+    },
+    "L2_synced": {
+      "ls_aligned_db": -13.298794911302831,
+      "model_aligned_db": -43.821242476938245
+    }
+  },
+  "plan_gate_linear": 0.01,
+  "rows_demo": 1200,
+  "scenario_id": "S-0001",
+  "seed": 42,
+  "signal_health": {
+    "note": "SEC-3 feed: low SNR = DEGRADED quality, never an attack",
+    "snr_pilot_db": 18.996120228809115,
+    "source": "S6-pilot-bins"
+  },
+  "stage": "S6-dsp",
+  "sync": {
+    "residual_cfo_hz": -1.3288631703141789,
+    "residual_cfo_pre_hz": -301.1526345434453,
+    "residual_sfo_ppm": -2.9851528651932386e-05,
+    "residual_sfo_pre_ppm": 0.049123857847154145
+  },
+  "timing": {
+    "median_err_samples": 0.055448338525707186
+  },
+  "tool_version": "echoeye-s6-dsp-1.0",
+  "verdict": "ALL GATES GREEN"
+}

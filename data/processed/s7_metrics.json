@@ -1,0 +1,75 @@
+{
+  "axes": {
+    "doppler_extent_hz": [
+      -497.49999999999955,
+      497.49999999999955
+    ],
+    "doppler_unit": "Hz",
+    "n_doppler_bins": 200,
+    "n_range_bins": 1632,
+    "range_extent_m": [
+      -2498.2704833333332,
+      2495.208877348856
+    ],
+    "range_unit": "m"
+  },
+  "cpi_sweep": [
+    {
+      "cpi_ms": 50,
+      "delta_doppler_hz": 19.999999999999982,
+      "n_rows": 50,
+      "peak_to_total_ratio": 0.5517866696234087,
+      "range_bin_width_3db": 2
+    },
+    {
+      "cpi_ms": 100,
+      "delta_doppler_hz": 9.999999999999991,
+      "n_rows": 100,
+      "peak_to_total_ratio": 0.6084753260932111,
+      "range_bin_width_3db": 2
+    },
+    {
+      "cpi_ms": 200,
+      "delta_doppler_hz": 4.999999999999996,
+      "n_rows": 200,
+      "peak_to_total_ratio": 0.6565160756993684,
+      "range_bin_width_3db": 1
+    }
+  ],
+  "gates": {
+    "CPI trade-off: longer CPI \u2192 finer Doppler": true,
+    "CPI trade-off: longer CPI \u2192 more smearing (const_v target; faster targets verified in tests)": true,
+    "L0 peak Doppler also matches oracle (clean-record sanity)": true,
+    "axes are METRES and HERTZ (not raw bins)": true,
+    "map shape is (n_doppler, n_range) \u2014 imshow-friendly": true,
+    "peak Doppler \u2248 S6 oracle fd_hz (within 1 bin)": true,
+    "peak range \u2248 S6 oracle dl_m (within 1 bin)": true,
+    "windowing applied on BOTH axes (range + slow-time)": true,
+    "\u0394R = c/(2\u00b7B_eff) \u2248 1.5 m (plan p.13)": true,
+    "\u0394f_D = 1/T_CPI = 5 Hz (plan p.13)": true
+  },
+  "mode": "const_v",
+  "peak": {
+    "doppler_hz": 182.49999999999983,
+    "oracle_dl_m": 42.937175212134,
+    "oracle_fd_hz": 180.515299,
+    "power_linear": 2.110614304660224e-08,
+    "range_m": 42.86248378267974
+  },
+  "resolution": {
+    "delta_doppler_hz": 4.999999999999996,
+    "delta_range_m": 1.5308029922385622,
+    "occupied_bw_hz": 97920000.0,
+    "t_cpi_sec": 0.20000000000000018
+  },
+  "rows_demo": 1200,
+  "scenario_id": "S-0001",
+  "seed": 42,
+  "signal_health": {
+    "note": "S6 verdict ALL GATES GREEN \u2014 see s6_metrics.json",
+    "source": "inherited-from-S6"
+  },
+  "stage": "S7-rd",
+  "tool_version": "echoeye-s7-rd-1.0",
+  "verdict": "ALL GATES GREEN"
+}

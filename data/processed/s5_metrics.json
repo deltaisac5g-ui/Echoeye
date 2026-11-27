@@ -1,0 +1,112 @@
+{
+  "files": {
+    "L1": {
+      "capture_id": "9b48a406519e25be",
+      "path": "D:\\Data\\Notes\\Mariam\\G project\\EchoEye_s1-s9 final\\data\\processed\\iq_L1.h5",
+      "sha256": "35d6a72cb842967e1312f01133ad371d20ef4b73b68a05af0a4ed8bd58227cb6",
+      "size_mb": 328.82
+    },
+    "L2": {
+      "capture_id": "74e70a9980e9c6c0",
+      "path": "D:\\Data\\Notes\\Mariam\\G project\\EchoEye_s1-s9 final\\data\\processed\\iq_L2.h5",
+      "sha256": "54d0ddb985da4ac6efe4eca98ce1652a0a7984a99af5998532e3f0a2b0b62cce",
+      "size_mb": 328.82
+    },
+    "L3": {
+      "capture_id": "c1486a03bb8fc3ca",
+      "path": "D:\\Data\\Notes\\Mariam\\G project\\EchoEye_s1-s9 final\\data\\processed\\iq_L3.h5",
+      "sha256": "7d7c813f72da0b975ae20a6106e9fa3189deffdc0d38978e922f03c6380d34e0",
+      "size_mb": 328.82
+    }
+  },
+  "levels": {
+    "L1": {
+      "applied": {
+        "adc": {
+          "bits": 12,
+          "measured_db": 65.69843223615226,
+          "theory_db": 74.0
+        },
+        "expected_snr_drop_db": 5.0,
+        "noise_excess_factor": 2.1622776601683795,
+        "thermal_bandwidth_hz": 100000000.0,
+        "thermal_noise_figure_db": 5.0
+      },
+      "measurements": {
+        "bits": 12,
+        "fidelity_db": 11.71908161056038,
+        "measured_db": 65.69843223615226,
+        "nf_applied_db": 5.0,
+        "noise_power_bin": 1.8225982009106904e-09,
+        "snr_db": 13.99284361801389,
+        "snr_parent_db": 18.990596777346376,
+        "theory_db": 74.0,
+        "thermal_floor_dbm": -88.97518719422811
+      }
+    },
+    "L2": {
+      "applied": {
+        "cfo_delta_f_hz": -300.0,
+        "cfo_phase0_rad": 0.3,
+        "iq_alpha": 1.0,
+        "iq_beta": 0.05,
+        "sfo_eps_ppm": 0.05
+      },
+      "measurements": {
+        "alpha_est": 0.0002144156130849447,
+        "beta_est": 1.0675774180199764e-05,
+        "cfo_config_hz": -300.0,
+        "cfo_measured_hz": -301.1526349702327,
+        "fidelity_db": -3.128722910912984,
+        "irr_db": 25.97596735150236,
+        "irr_expected_db": 26.020599913279625,
+        "sfo_config_ppm": 0.05,
+        "sfo_measured_ppm": 0.049985811885018126
+      }
+    },
+    "L3": {
+      "applied": {
+        "amplitude_shape": "rayleigh",
+        "clutter_scr_db": 30.0,
+        "continuum_doppler_width_hz": 4.0,
+        "continuum_fraction": 0.7,
+        "cpi_window_rows": [
+          0,
+          200
+        ],
+        "delay_range_us": [
+          0.05,
+          2.0
+        ],
+        "notch_hz": 10.0,
+        "patch_total_power_normalized": true
+      },
+      "measurements": {
+        "fidelity_db": -25.924476793403628,
+        "if_db": 3.5912781131326628,
+        "if_sideband_db": 15.367185583179161,
+        "n_continuum": 239,
+        "n_discrete": 30,
+        "n_moving": 6,
+        "n_static": 24,
+        "p_clutter": 4.390187505877985e-09,
+        "p_continuum": 3.0731312541145896e-09,
+        "p_patches": 1.3170562517633959e-09,
+        "scr_bin_after_db": 14.282143079146806,
+        "scr_bin_before_db": -0.7197746092359043,
+        "scr_config_db": 30.0,
+        "target_visible_after": true,
+        "target_visible_before": false,
+        "visibility_threshold_db": 3.0
+      }
+    }
+  },
+  "mode": "const_v",
+  "parent_capture_id": "e80155d9bb628059",
+  "parent_snr_db": 18.990596777346376,
+  "scenario_id": "S-0001",
+  "seed": 42,
+  "stage": "S5-realism",
+  "thermal_floor_dbm": -88.97518719422811,
+  "tool_version": "echoeye-s5-realism-1.0"
+}

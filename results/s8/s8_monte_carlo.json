@@ -1,0 +1,133 @@
+{
+  "stage": "S8-CFAR-Monte-Carlo",
+  "seed": 20261120,
+  "trials_per_point": 5000,
+  "design_pfa": 0.01,
+  "training_half_width": [
+    2,
+    2
+  ],
+  "guard_half_width": [
+    1,
+    1
+  ],
+  "snr_db": [
+    -10,
+    -5,
+    0,
+    5,
+    10,
+    15,
+    20
+  ],
+  "methods": {
+    "ca": {
+      "noise_only": {
+        "false_alarms": 58,
+        "trials": 5000,
+        "empirical_pfa": 0.0116
+      },
+      "pd_vs_snr": [
+        {
+          "snr_db": -10,
+          "pd": 0.0134,
+          "hits": 67,
+          "trials": 5000
+        },
+        {
+          "snr_db": -5,
+          "pd": 0.016,
+          "hits": 80,
+          "trials": 5000
+        },
+        {
+          "snr_db": 0,
+          "pd": 0.0314,
+          "hits": 157,
+          "trials": 5000
+        },
+        {
+          "snr_db": 5,
+          "pd": 0.2376,
+          "hits": 1188,
+          "trials": 5000
+        },
+        {
+          "snr_db": 10,
+          "pd": 1.0,
+          "hits": 5000,
+          "trials": 5000
+        },
+        {
+          "snr_db": 15,
+          "pd": 1.0,
+          "hits": 5000,
+          "trials": 5000
+        },
+        {
+          "snr_db": 20,
+          "pd": 1.0,
+          "hits": 5000,
+          "trials": 5000
+        }
+      ]
+    },
+    "os": {
+      "noise_only": {
+        "false_alarms": 63,
+        "trials": 5000,
+        "empirical_pfa": 0.0126
+      },
+      "pd_vs_snr": [
+        {
+          "snr_db": -10,
+          "pd": 0.0136,
+          "hits": 68,
+          "trials": 5000
+        },
+        {
+          "snr_db": -5,
+          "pd": 0.0162,
+          "hits": 81,
+          "trials": 5000
+        },
+        {
+          "snr_db": 0,
+          "pd": 0.0296,
+          "hits": 148,
+          "trials": 5000
+        },
+        {
+          "snr_db": 5,
+          "pd": 0.2282,
+          "hits": 1141,
+          "trials": 5000
+        },
+        {
+          "snr_db": 10,
+          "pd": 1.0,
+          "hits": 5000,
+          "trials": 5000
+        },
+        {
+          "snr_db": 15,
+          "pd": 1.0,
+          "hits": 5000,
+          "trials": 5000
+        },
+        {
+          "snr_db": 20,
+          "pd": 1.0,
+          "hits": 5000,
+          "trials": 5000
+        }
+      ]
+    }
+  },
+  "data_source": "synthetic exponential noise + injected single-cell target",
+  "limitations": [
+    "Synthetic Monte-Carlo validation, not a measured hardware capture.",
+    "Real-record Pfa requires an explicitly identified no-target recording.",
+    "Real-record Pd requires independent ground-truth target cells and association."
+  ]
+}

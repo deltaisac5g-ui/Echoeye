@@ -1,0 +1,13 @@
+{
+ "rotor": {
+  "bandwidth_hz": 138.75,
+  "entropy": 0.343
+ },
+ "no_rotor": {
+  "bandwidth_hz": 23.95,
+  "entropy": 0.167
+ },
+ "bw_ratio": 5.8,
+ "entropy_delta": 0.177,
+ "domain_gap": "Domain gap: features are computed from a synthetic 5G-NR rotor model (fc 3.75 GHz, fs_slow 1000 Hz, f_BPF from scene.yaml). Real micro-UAV datasets (e.g., KTH) use 77 GHz FMCW — same physics, different radar. Never claim equivalence; KTH training is post-simulation-gate only."
+}

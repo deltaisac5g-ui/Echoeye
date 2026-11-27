@@ -1,0 +1,87 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "EchoEye | acceptance tests",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "-m",
+                "pytest",
+                "tests/",
+                "-v"
+            ],
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "EchoEye | S6 demo (gates)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "tools/demo_s6_dsp.py"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "EchoEye | generate iq.h5 (S4 parent)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "src/echoeye/channel/synthesis.py",
+                "const_v"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "EchoEye | S5 realism ladder",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "src/echoeye/realism/pipeline.py"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "EchoEye | S8 real IQ L2 (OS-CFAR)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "tools/run_s8_iq.py",
+                "--level",
+                "L2",
+                "--method",
+                "os"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "EchoEye | S8 real IQ L3 (OS-CFAR)",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "tools/run_s8_iq.py",
+                "--level",
+                "L3",
+                "--method",
+                "os"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "EchoEye | S8 unit tests",
+            "type": "shell",
+            "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+            "args": [
+                "-m",
+                "pytest",
+                "tests/test_s8_cfar.py",
+                "-v"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}

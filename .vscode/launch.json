@@ -1,0 +1,56 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "EchoEye | S6 demo — DSP gates tour",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/tools/demo_s6_dsp.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": false
+        },
+        {
+            "name": "EchoEye | S5 demo — realism ladder",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/tools/demo_s5_realism.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": false
+        },
+        {
+            "name": "EchoEye | generate iq.h5 (S4 synthesis)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/echoeye/channel/synthesis.py",
+            "args": [
+                "const_v"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "EchoEye | S5 realism ladder (full)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/echoeye/realism/pipeline.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "EchoEye | doctor review page (streamlit)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "streamlit",
+            "args": [
+                "run",
+                "apps/review_s4.py",
+                "--server.headless",
+                "true"
+            ],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

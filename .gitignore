@@ -1,0 +1,14 @@
+# البيانات الخام غير قابلة للتعديل — لا تدخل git
+data/raw/
+data/interim/
+# ملفات IQ الضخمة (كل ملف ~329MB — git هيرفضها) — بتتولد deterministic بنفس الـseed
+data/processed/iq.h5
+data/processed/iq_*.h5
+data/processed/tx_samples.npy
+# بيئة العمل
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# مخرجات مؤقتة
+results/*.tmp
