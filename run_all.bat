@@ -31,10 +31,12 @@ echo [EchoEye] S8 demo - CFAR Monte-Carlo ...
 .venv\Scripts\python.exe tools\demo_s8_cfar.py
 echo [EchoEye] S9 demo - Micro-Doppler / rotor ablation ...
 .venv\Scripts\python.exe tools\demo_s9_microdoppler.py
-if not exist "data\processed\rotor\iq_L2.h5" (
-    echo [EchoEye] E06 Phase 2 - building physical rotor record + S5 ladder ...
-    .venv\Scripts\python.exe tools\run_e06_rotor.py --config experiments\E06\config.yaml
-) else (
+set E06_ARGS=--skip-main
+if not exist "data\processed\rotor\iq_rotor.h5" set E06_ARGS=
+if not exist "data\processed\rotor\iq_L2.h5" set E06_ARGS=
+if "%E06_ARGS%"=="--skip-main" (
     echo [EchoEye] E06 Phase 2 - reusing the physical rotor record ...
-    .venv\Scripts\python.exe tools\run_e06_rotor.py --config experiments\E06\config.yaml --skip-main
+) else (
+    echo [EchoEye] E06 Phase 2 - building physical rotor record + S5 ladder ...
 )
+.venv\Scripts\python.exe tools\run_e06_rotor.py --config experiments\E06\config.yaml %E06_ARGS%
