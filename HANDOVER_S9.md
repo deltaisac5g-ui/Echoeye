@@ -95,7 +95,7 @@ Phase 1 كان `synth_rotor` toy (حامل + sidebands على ورق). Phase 2 �
 | `tests/test_s9_rotor.py` | 23 اختبار فيزياء (v_tip / f_max / RPM / radius / pitch / bistatic delay / determinism) |
 | `tests/test_s9_rotor_integration.py` | 8 اختبارات دمج (rotor record / noise fairness / S5 provenance / guards) |
 | `tools/run_e06_rotor.py` | مولّد E06 الكامل: main L2 + RPM/pitch/radius sweeps + figures + metrics + manifest |
-| `experiments/E06/` | `config.yaml` + `metrics.json` + `figures/` + `limitations.md` + `manifest.json` + `phase1_snapshot/` |
+| `experiments/E06/` | `config.yaml` + `scene_rotor.yaml` (الـscene الفعلي، `enabled: true`) + `metrics.json` + `figures/` + `limitations.md` + `manifest.json` + `phase1_snapshot/` |
 
 ### 7.3 الأرقام المقاسة (SYNTHETIC)
 
