@@ -17,6 +17,7 @@ from echoeye.channel.synthesis import (
     write_iq_h5,
 )
 from echoeye.config import load_scene
+from echoeye.realism.pipeline import run_s5_pipeline
 
 BEACON = np.ones(64, dtype=complex)
 SCS_KHZ = 30.0
@@ -109,3 +110,21 @@ def test_rotor_rejects_multi_target_scenario(tmp_path):
             mode="crossing", rotor=True, output_dir=tmp_path,
             scene=_scene_with_rotor(),
         )
+
+
+def test_s5_preserves_rotor_provenance(tmp_path):
+    rotor = write_iq_h5(
+        mode="const_v", n_rows=12, rotor=True,
+        output_dir=tmp_path / "rotor", scene=_scene_with_rotor(),
+    )
+    run_s5_pipeline(
+        mode="const_v", levels=("L1",), n_rows=12,
+        output_dir=tmp_path / "levels", iq_path=rotor["path"],
+    )
+    l1_path = tmp_path / "levels" / "iq_L1.h5"
+    with h5py.File(rotor["path"]) as parent, h5py.File(l1_path) as child:
+        assert bool(child.attrs["rotor_enabled"]) is True
+        assert float(child.attrs["rotor_radius_m"]) == pytest.approx(0.12)
+        assert int(child.attrs["n_rotor_scatterers"]) == 2
+        assert child.attrs["sha256_scene"] == parent.attrs["sha256_scene"]
+        assert "rotor-enabled" in str(child.attrs["health_flags"])

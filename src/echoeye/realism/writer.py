@@ -38,6 +38,17 @@ TOOL_VERSION = "echoeye-s5-realism-1.0"
 S4_DATASETS = ("t_sec", "target_ids", "tau_s", "fd_hz", "alpha_mag", "alpha_phase_rad")
 S5_DATASETS = ("cfo_applied_hz", "sfo_drift_samples")
 
+# Parent attrs the rotor-enabled S4 record carries; copied so E06 can prove
+# the S5 levels came from a rotor-enabled capture.
+ROTOR_ATTRS = (
+    "rotor_enabled",
+    "rotor_blades",
+    "rotor_rpm",
+    "rotor_radius_m",
+    "rotor_pitch_deg",
+    "n_rotor_scatterers",
+)
+
 HEALTH_FLAG_BASE = ("synthetic-data", "single-static-rcs")
 
 
@@ -99,6 +110,13 @@ def write_iq_level(
         f"{parent_capture_id}|{level}|{scene['seed']}".encode()
     ).hexdigest()[:16]
 
+    # Parent provenance: Phase 2 rotor attrs (absent on Phase 1 records) and
+    # the parent's scene hash (the rotor scene differs from the shipped one).
+    with h5py.File(parent_iq_path, "r") as parent_h5:
+        parent_attrs = {key: parent_h5.attrs[key] for key in parent_h5.attrs}
+    parent_rotor_enabled = bool(parent_attrs.get("rotor_enabled", False))
+    parent_sha_scene = parent_attrs.get("sha256_scene")
+
     with h5py.File(out_path, "w") as h5:
         h5.create_dataset("echo", data=echo.astype(IQ_DTYPE),
                           chunks=(1, n_fft), track_times=False)
@@ -142,7 +160,10 @@ def write_iq_level(
         h5.attrs["tool_version"] = TOOL_VERSION
 
         h5.attrs["sha256_parent_iq"] = sha256_file(parent_iq_path)
-        h5.attrs["sha256_scene"] = sha256_file(DEFAULT_SCENE_PATH)
+        h5.attrs["sha256_scene"] = (
+            parent_sha_scene if parent_sha_scene is not None
+            else sha256_file(DEFAULT_SCENE_PATH)
+        )
         h5.attrs["sha256_nr_config"] = sha256_file(DEFAULT_NR_CONFIG_PATH)
         h5.attrs["sha256_realism"] = sha256_file(DEFAULT_REALISM_PATH)
         h5.attrs["sha256_echo_gt"] = sha256_file(
@@ -154,8 +175,16 @@ def write_iq_level(
         h5.attrs["sha256_srs_grid"] = sha256_file(
             REPO_ROOT / "data" / "processed" / "srs_grid.npy")
 
-        h5.attrs["health_flags"] = json.dumps(health_flags_for_level(level, realism, measurements))
+        h5.attrs["health_flags"] = json.dumps(
+            health_flags_for_level(level, realism, measurements)
+            + (["rotor-enabled"] if parent_rotor_enabled else [])
+        )
         h5.attrs["realism_summary"] = json.dumps(applied, sort_keys=True)
+
+        # Phase 2 rotor provenance (copied only when the parent has it).
+        for attr in ROTOR_ATTRS:
+            if attr in parent_attrs:
+                h5.attrs[attr] = parent_attrs[attr]
 
     return {"path": out_path, "capture_id": capture_id,
             "sha256": sha256_file(out_path),
