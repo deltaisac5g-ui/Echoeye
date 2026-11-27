@@ -6,7 +6,7 @@
 
 - **الشغل جوه هذا المجلد فقط** — لا تقرأ أو تنسخ أو تستورد أي كود من خارج `final project/`.
 - المرجع الوحيد للمعايير والأدوار: `PLAN_COMPLETE.md` (ملف الخطة — بيتوزع بشكل منفصل، متجاهل في git).
-- **ممنوع تنفيذ أي مرحلة جديدة (S6+) دون طلب صريح.** الحالة الحالية: **S1–S5 مقفولة ✅** (157 اختبار خضرا) والباقي 🔜.
+- **ممنوع تنفيذ أي مرحلة جديدة دون طلب صريح.** الحالة الحالية: **S1–S9 + S9 Phase 2 (Rotor) مقفولة ✅** (292 اختبار خضرا)، والباقي S10/S11 🔜.
 - التوثيق والتواصل مع المستخدمة بالعربية المصرية؛ الكود والمعرفات وأسماء الاختبارات بالإنجليزية.
 
 ## البيئة (مرة واحدة)
@@ -18,7 +18,7 @@ pip install -r requirements.txt # ممنوع تثبيت أي حاجة خارج �
 python -m pytest tests/ -v      # لازم كلها خضرا قبل أي شغل جديد
 ```
 
-قواعد: Python + CPU فقط · MATLAB ممنوع · Sionna / PX4 / GNU Radio / OAI ممنوعة قبل Phase 2+.
+قواعد: Python + CPU فقط · MATLAB ممنوع · Sionna / PX4 / GNU Radio / OAI مش جزء من Track C (S9 Rotor)؛ لو دخلوا في مساراتهم تبقى كل واحدة في venv منفصل.
 
 ## قواعد S1 الحاكمة (مقفولة باختبارات)
 
@@ -33,8 +33,8 @@ python -m pytest tests/ -v      # لازم كلها خضرا قبل أي شغل 
 ```
 final project/
 ├── configs/scene.yaml   # عقد البيانات رقم 1 — السيناريو S-0001
-├── src/echoeye/           # الكود (config.py = S1) · motion/ nr/ channel/ dsp/ microdoppler/ track/ 🔜
-├── tests/               # اختبارات القبول (الآن: test_s1_config.py)
+├── src/echoeye/           # الكود (config.py = S1) · motion/ nr/ channel/ dsp/ microdoppler/ detection/ datasets/
+├── tests/               # اختبارات القبول: S1–S9 + KTH + Rotor + Integration (292 اختبار)
 ├── data/{raw,interim,processed,manifests}/
 ├── apps/ experiments/ results/ tools/   # 🔜 للمراحل الجاية
 ├── README.md            # التوثيق الأولي للمشروع وهيكلته

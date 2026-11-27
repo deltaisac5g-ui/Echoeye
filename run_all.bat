@@ -1,5 +1,5 @@
 @echo off
-rem  EchoEye - full pipeline: venv -> S4 parent -> S5 ladder -> 224 tests -> S6+S7+S8 demos
+rem  EchoEye - full pipeline: venv -> S4 parent -> S5 ladder -> 292 tests -> S6..S9 demos -> E06 rotor
 setlocal
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
@@ -20,7 +20,7 @@ if not exist "data\processed\iq_L2.h5" (
     echo [EchoEye] running the S5 realism ladder iq_L1/L2/L3.h5 ...
     ".venv\Scripts\python.exe" src\echoeye\realism\pipeline.py
 )
-echo [EchoEye] acceptance suite - 237 tests ...
+echo [EchoEye] acceptance suite - 292 tests ...
 .venv\Scripts\python.exe -m pytest tests/ -v
 if errorlevel 1 exit /b 1
 echo [EchoEye] S6 demo tour ...
@@ -31,3 +31,10 @@ echo [EchoEye] S8 demo - CFAR Monte-Carlo ...
 .venv\Scripts\python.exe tools\demo_s8_cfar.py
 echo [EchoEye] S9 demo - Micro-Doppler / rotor ablation ...
 .venv\Scripts\python.exe tools\demo_s9_microdoppler.py
+if not exist "data\processed\rotor\iq_L2.h5" (
+    echo [EchoEye] E06 Phase 2 - building physical rotor record + S5 ladder ...
+    .venv\Scripts\python.exe tools\run_e06_rotor.py --config experiments\E06\config.yaml
+) else (
+    echo [EchoEye] E06 Phase 2 - reusing the physical rotor record ...
+    .venv\Scripts\python.exe tools\run_e06_rotor.py --config experiments\E06\config.yaml --skip-main
+)

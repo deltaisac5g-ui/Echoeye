@@ -3,8 +3,9 @@
 إزاي تستخدم الدليل: ده المرجع اليومي للشغل جوه `final project/`. قبل أي مرحلة جديدة اقرأ
 قسمها هنا. المرجع التفصيلي: `PLAN_COMPLETE.md` (ملف الخطة الكاملة — بيتوزع من قايدة الفريق بشكل منفصل).
 
-> **الحالة الحالية (2026-11-18):** S1–S6 مقفولة — **191 اختبار قبول خضرا**
-> (10 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 — تغطية آلية كاملة + ربط موثق بالسلسلة). الجاي: S7 (RD maps).
+> **الحالة الحالية (2026-11-27):** S1–S9 + **S9 Phase 2 (Rotor Model)** مقفولة — **292 اختبار قبول خضرا**
+> (16 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 16 S9 + 15 KTH + 23 Rotor + 8 Integration).
+> الجاي: S10 (Tracking/Dashboard) ثم S11 (Trust). Phase 2 S9 = نموذج المراوح الفيزيائي (E06) — مفيش Sionna/PX4/KTH training.
 > ⚠️ قبل أول pytest: `data/processed/iq.h5` (~329MB) مش شامل في الـZIP — انسخه من حزمة S4
 > أو ولّده من `synthesis.py` (موثق في `HANDOVER_S5.md`).
 
@@ -21,7 +22,7 @@ python -m pytest tests/ -v      # كلها خضرا قبل أي شغل جديد
 ```
 
 **قواعد البيئة الإلزامية:** Python + CPU فقط · MATLAB ممنوع · Sionna/PX4/GNU Radio/OAI
-ممنوعة قبل Phase 2+ (ولما تجي كل واحدة في `.venv-rt` منفصل).
+مش جزء من Track C (S9 Rotor)؛ لو دخلوا في مساراتهم تبقى كل واحدة في `.venv` منفصل.
 
 ---
 
@@ -78,6 +79,7 @@ configs/scene.yaml → data/processed/trajectory.parquet → data/processed/iq.h
 | S5 Impairments | مستويات L0→L2 (clutter, leakage, CFO, IQ) | قياس IF لكل مستوى |
 | S6–S8 DSP | مزامنة/Ĥ → خريطة RD → CFAR | NMSE + Pfa مقاسة بتجارب ≥1000 |
 | S9 Micro-Doppler | STFT + بصمة مروحة (f_BPF, f_μD,max) | ablation بمروح/بدون |
+| **S9 Phase 2 Rotor** | **scatterers فيزيائية لكل شفرة فوق صدى S4 + E06 موسعة** | **rotor vs no-rotor + RPM/pitch/radius + f_BPF مقاس** |
 | S10 Tracking | EKF + gating + NIS + Dashboard | مسار ثابت مع 30% فقد |
 | S11 Trust | سياسة الثقة + 12 اختبار سلبي | كل هجوم يُرفض بسبب موثق |
 

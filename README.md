@@ -13,21 +13,50 @@
 ```bash
 py -3.11 -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
-python -m pytest tests/ -v        # اختبارات القبول — كلها خضرا = المشروع سليم (191 حاليًا)
+python -m pytest tests/ -v        # اختبارات القبول — كلها خضرا = المشروع سليم (292 حاليًا)
 ```
 
-## الحالة الحالية (Phase 0 → 1)
+## الحالة الحالية (Phase 0 → 2)
 
 | الدور | الملف | الحالة |
 |---|---|---|
-| S1 Config | `src/echoeye/config.py` + `configs/scene.yaml` | ✅ تحميل + تحقق عقد + فخ الترقيم العلمي مقفول باختبار · n_fft: 4096 (محاذاة بقرار صاحبة S1 — 2026-11-17) |
-| S2 Trajectory | `src/echoeye/motion/trajectory.py` + `data/processed/trajectory_*.parquet` + `tools/SIM_Kinematics_fixed.ipynb` | ✅ 6 مسارات + oracle + pytest أخضر |
-| S3 Waveform | `src/echoeye/nr/waveform.py` (ملف واحد) + `configs/nr_config.yaml` + `data/processed/tx_samples.npy` + `srs_*.npy` | ✅ OFDM loopback EVM 3.36e-16 + SRS beacon (272 RB, comb-2, سيمبل 13) — 21 اختبار + أداة فريق أحمر · ✅ n_fft متسق (4096 — الانحراف القديم اتقفل بقرار صاحبة S1) |
-| S4 Channel (M1–M6 كاملة) | `src/echoeye/channel/` (geometry · doppler · link · echo_gt · synthesis · rejection) + `data/processed/echo_gt_*.parquet` + `iq.h5` + `apps/review_s4.py` | ✅ هندسة بستاتيكية + دوبلر اتجاهي + ميزانية رابط + تركيب صدى بتأخير كسري + **بوابة رفض** (cτ/2 و2v/λ مرفوضان آلياً) + صفحة مراجعة الدكتور — **79 اختبار** (53 M1-M4 + 9 M5 + 17 M6) |
-| S5 Realism (L1→L3) | `src/echoeye/realism/` (awgn · hardware · clutter · metrics · pipeline · writer) + `configs/realism.yaml` + `data/processed/iq_{L1,L2,L3}.h5` + `s5_metrics.json` + `tools/demo_s5_realism.py` | ✅ سلّم الواقعية: ضوضاء حرارية (SNR هبط بالـNF بالظبط) + IQ/CFO/SFO (IRR 26dB مقاس) + clutter يخفي الهدف والـMTI يرجعه — **20 اختبار** + كل رقم مقاس من السجل |
-| S6 DSP (Sync & Ĥ) | `src/echoeye/dsp/` (sync · channel_est · record · report) + `tests/test_s6_dsp.py` + `tools/demo_s6_dsp.py` + `s6_metrics.json` | ✅ **مُراجَع ضد PLAN_COMPLETE + ربط موثق S1→S6** — بوابة الخطة `NMSE<0.01 على L0` خضرا بالمقدّر البارامتري (−49.4dB؛ LS floor فيزيائي 1/SNR مقاس −19.0dB) + timing matched-filter (معادلة الخطة) + مزامنة SFO⁻¹→CFO⁻¹ (residual −1.33Hz) + قانون ص29 **مقاس** + τ̂ 0.007ns + تقرير جودة لـS7 — **34 اختبار (تغطية آلية 17/17 دالة)** |
-| **الإجمالي: 191 اختبار قبول خضرا** | **⚠️ ملاحظة تشغيلية:** `iq.h5` (~329MB) مش شامل في الـZIP — انسخه من حزمة S4 أو ولّده قبل أول pytest (موثق في `HANDOVER_S5.md`) — أو شغّل `run_all.bat` | |
-| S7–S8 DSP (RD · CFAR) · S9 Micro-Doppler · S10 Tracking/Dashboard · S11 Trust | — | 🔜 |
+| S1 Config | `src/echoeye/config.py` + `configs/scene.yaml` | ✅ تحميل + تحقق عقد + فخ الترقيم العلمي مقفول باختبار · عقد rotor: `radius_m` / `pitch_deg` / `enabled` — **16 اختبار** |
+| S2 Trajectory | `src/echoeye/motion/trajectory.py` + `data/processed/trajectory_*.parquet` + `tools/SIM_Kinematics_fixed.ipynb` | ✅ 6 مسارات + oracle + pytest أخضر — **27 اختبار** |
+| S3 Waveform | `src/echoeye/nr/waveform.py` (ملف واحد) + `configs/nr_config.yaml` + `data/processed/tx_samples.npy` + `srs_*.npy` | ✅ OFDM loopback EVM 3.36e-16 + SRS beacon (272 RB, comb-2, سيمبل 13) — **21 اختبار** |
+| S4 Channel (M1–M6 كاملة) | `src/echoeye/channel/` (geometry · doppler · link · echo_gt · synthesis · rejection) + `data/processed/echo_gt_*.parquet` + `iq.h5` + `apps/review_s4.py` | ✅ هندسة بستاتيكية + دوبلر اتجاهي + ميزانية رابط + تركيب صدى بتأخير كسري + **بوابة رفض** (cτ/2 و2v/λ مرفوضان آلياً) — **79 اختبار** |
+| S5 Realism (L1→L3) | `src/echoeye/realism/` (awgn · hardware · clutter · metrics · pipeline · writer) + `configs/realism.yaml` + `data/processed/iq_{L1,L2,L3}.h5` + `s5_metrics.json` | ✅ سلّم الواقعية: ضوضاء حرارية + IQ/CFO/SFO (IRR 26dB مقاس) + clutter يخفي الهدف والـMTI يرجعه — **20 اختبار** |
+| S6 DSP (Sync & Ĥ) | `src/echoeye/dsp/` (sync · channel_est · record · report) + `tests/test_s6_dsp.py` + `tools/demo_s6_dsp.py` + `s6_metrics.json` | ✅ NMSE<0.01 على L0 بالمقدّر البارامتري + timing matched-filter + مزامنة SFO⁻¹→CFO⁻¹ — **34 اختبار** |
+| S7 Range–Doppler | `src/echoeye/dsp/range_doppler.py` + `tools/demo_s7_range_doppler.py` + `s7_metrics.json` + `s7_rd_map.png` | ✅ خريطة RD بمحاور متر/هرتز + CPI smearing + قانون ص29 — **24 اختبار** |
+| S8 CFAR | `src/echoeye/detection/` + `tools/demo_s8_cfar.py` + `tools/run_s8_iq.py` | ✅ CA/OS-CFAR + Pd/Pfa مقاسة + Monte-Carlo — **9 اختبار** |
+| S9 Phase 1 Micro-Doppler | `src/echoeye/microdoppler/stft.py` + `features.py` + `data/processed/features.parquet` | ✅ STFT + centroid/bandwidth/entropy + AI evidence contract + domain gap — **16 اختبار** |
+| **S9 Phase 2 Rotor (E06)** | `src/echoeye/microdoppler/rotor.py` + `channel/synthesis.py` + `tools/run_e06_rotor.py` + `experiments/E06/` | ✅ **نموذج مراوح فيزيائي مدمج** في صدى S4 (افتراضيًا OFF) + `iq_rotor.h5` + S5 L1–L3 في `data/processed/rotor/` + E06 موسعة: **BW 207.63 vs 134.87 Hz (1.54×)** · **f_BPF مقاس 199.4 vs 200 theoretical** · RPM/pitch/radius sweeps · aliasing موثق — **23 + 8 اختبار** |
+| **الإجمالي: 292 اختبار قبول خضرا** | **⚠️ تشغيل:** `iq.h5` (~329MB) مش شامل في الـZIP — ولّده بـ`run_all.bat` أو `python src/echoeye/channel/synthesis.py const_v` ثم `python src/echoeye/realism/pipeline.py` | |
+| S10 Tracking/Dashboard · S11 Trust | — | 🔜 |
+
+## S9 Phase 2 — Rotor Model (E06)
+
+```bash
+# rotor record + S5 levels + E06 artifacts (SYNTHETIC)
+python tools/run_e06_rotor.py --config experiments/E06/config.yaml
+
+# reuse an existing rotor record (analysis/figures only)
+python tools/run_e06_rotor.py --config experiments/E06/config.yaml --skip-main
+```
+
+**الفكرة:** Phase 1 كان `synth_rotor` toy (حامل + sidebands). Phase 2 يستبدله بـ**scatterers فيزيائية لكل شفرة**:
+`τ_i` من المسار البستاتيكي الدقيق، `α_i` من ميزانية الرابط، والدوبلر intrinsic من تغيّر التأخير — مفيش `cτ/2`.
+
+**أرقام E06 (SYNTHETIC):**
+
+| القياس | rotor | no-rotor | الفرق |
+|---|---:|---:|---:|
+| Spectral bandwidth | **207.63 Hz** | 134.87 Hz | **1.54×** |
+| Entropy | 0.9108 | 0.8488 | +0.062 |
+| f_BPF measured (main L2) | **199.4 Hz** | — | theory 200 Hz |
+| v_tip / f_μD,max | 75.4 m/s / **1886 Hz** | — | Nyquist ±500 Hz → aliasing |
+
+**القيود الموثقة:** aliasing عند `fs_slow=1000 Hz` · RCS ثابت مقسوم على الشفرات + body منفصل · الضوضاء محسوبة من body فقط لعدالة الـablation · sweeps على L0 (2s) والـmain على L2 (10s) · single-target `const_v` فقط.
+
 
 ## هيكل المجلدات
 

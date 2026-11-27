@@ -4,6 +4,8 @@
 **الحالة:** مقبول بعد إتمام هذا التوثيق — الشغل الأصلي لصاحبة دور S9 (تنظيف نظيف Clean-room، بدون نسخ من أي prototype — موثق في رأس الموديول)
 
 > ملاحظة أمانة: هذا الملف أُنشئ لإكمال توثيق التسليم (كان النقص الوحيد في المراجعة النهائية) — المحتوى مأخوذ من الكود والاختبارات المتحقق منها بالأرقام، وباعتماد صاحبة دور S1.
+>
+> **تحديث Phase 2 (2026-11-27):** تم تسليم **نموذج المراوح الفيزيائي (Track C)** + E06 موسعة + 292 اختبار. التفاصيل الكاملة في **القسم 7** أدناه.
 
 ---
 
@@ -16,7 +18,7 @@
 | `src/echoeye/microdoppler/__init__.py` | بوابة الحزمة + القواعد الحاكمة الموثقة | — |
 | `tests/test_s9_microdoppler.py` | **13 اختبار قبول** (منهم اختبارين يرفضان مدخلات فاسدة) | إثبات الصحة |
 | `tools/demo_s9_microdoppler.py` | تشغيل كامل يكتب artifacts تجربة **E06** | العرض |
-| `data/processed/features.parquet` | **3 صفوف × 17 عمود** — عقد أدلة الـAI (rotor / no_rotor / real-L2) | مدخل تراك AI |
+| `data/processed/features.parquet` | **3 صفوف × 23 عمود** (Phase 2 أضاف `f_bpf_hz` + rotor params + `window`) — عقد أدلة الـAI (rotor / no_rotor / real-L2) | مدخل تراك AI |
 | `data/processed/spectrograms/*.npy` | الصور الثلاثة (float32) — مطابقة لـ`feature_path` في العقد | — |
 
 ## 2) التحقق (شرط القبول)
@@ -25,9 +27,10 @@
 # إجراء التوليد الموثق أولًا (S4 → S5) — HANDOVER_S5 §7
 python src/echoeye/channel/synthesis.py const_v
 python src/echoeye/realism/pipeline.py
-python -m pytest tests/ -q        # المتوقع: 237 passed
+python -m pytest tests/ -q        # Phase 1: المتوقع 237 passed (Phase 2: 292)
 ```
-**النتيجة الفعلية: 237 passed** (10 S1 + 27 S2 + 21 S3 + 59 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 13 S9) — من checkout نظيف بعد التوليد.
+**النتيجة الفعلية (Phase 1): 237 passed** (10 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 13 S9) — من checkout نظيف بعد التوليد.
+**Phase 2:** 292 passed (نفس الـ237 + 15 KTH + 23 Rotor + 8 Integration + 6 S1 + 3 S9).
 **عرض حي:** `python tools/demo_s9_microdoppler.py` → يطبع *"S9 ready — ablation green, AI contract written, domain gap shipped"* ويكتب `experiments/E06/`.
 
 ## 3) الأرقام المتفق عليها (الريفرنس: scene.yaml — متلمسش)
@@ -66,3 +69,104 @@ python -m pytest tests/ -q        # المتوقع: 237 passed
 ---
 
 *مصادقة: 13 اختبار S9 PASSED · 237/237 إجمالي · عقد الأدلة متحقق منه مستقلًا · Domain gap إلزامي مقفول باختبار — Echo Hunters · نوفمبر 2026*
+
+---
+
+## 7) تحديث Phase 2 — نموذج المراوح الفيزيائي (Track C)
+
+**التاريخ:** 2026-11-27 · **الفرع:** `phase2/s9-rotor` · **الحالة:** ✅ مسلَّم — 292/292 اختبار
+
+### 7.1 الفكرة
+Phase 1 كان `synth_rotor` toy (حامل + sidebands على ورق). Phase 2 استبدله بـ**scatterers فيزيائية لكل شفرة** فوق صدى S4 الحقيقي:
+
+- `τ_i` = المسار البستاتيكي الدقيق `(|P+d_i−Tx| + |Rx−(P+d_i)| − |Tx−Rx|)/c` — **مفيش `cτ/2`**.
+- `α_i = √σ_i/(rt_i·rr_i)·e^(−j2πfcτ_i)` — نفس ميزانية الرابط.
+- الدوبلر intrinsic من تغيّر التأخير مع الزمن؛ مفيش إضافة Doppler منفصلة.
+- المتغيرات: `blades` · `rpm` · `radius_m` · `pitch_deg` · rotor axis/yaw · عدد scatterers لكل شفرة.
+
+### 7.2 اللي اتسلّم
+
+| الملف | بيعمل إيه |
+|---|---|
+| `src/echoeye/microdoppler/rotor.py` | النموذج الفيزيائي + `RotorConfig` + `tip_velocity_mps` + `max_micro_doppler_hz` + `blade_pass_frequency_hz` + `config_from_scene` |
+| `src/echoeye/channel/synthesis.py` | `echo_grid` + `synth_echo_multi_row` + `write_iq_h5(rotor=True)` → `iq_rotor.h5` منفصل؛ المسار الافتراضي bit-identical |
+| `src/echoeye/realism/writer.py` | نقل `rotor_*` attrs + `sha256_scene` من الـparent عبر S5 |
+| `src/echoeye/microdoppler/features.py` | `fs_slow` الفعلي + `f_bpf_hz` + rotor params + `window`؛ إصلاح split/recording |
+| `tests/test_s9_rotor.py` | 23 اختبار فيزياء (v_tip / f_max / RPM / radius / pitch / bistatic delay / determinism) |
+| `tests/test_s9_rotor_integration.py` | 8 اختبارات دمج (rotor record / noise fairness / S5 provenance / guards) |
+| `tools/run_e06_rotor.py` | مولّد E06 الكامل: main L2 + RPM/pitch/radius sweeps + figures + metrics + manifest |
+| `experiments/E06/` | `config.yaml` + `metrics.json` + `figures/` + `limitations.md` + `manifest.json` + `phase1_snapshot/` |
+
+### 7.3 الأرقام المقاسة (SYNTHETIC)
+
+**Main A — L2، 10 ثواني، نفس الـseed:**
+
+| القياس | rotor | no-rotor | الفرق |
+|---|---:|---:|---:|
+| Spectral bandwidth | **207.63 Hz** | 134.87 Hz | **1.54×** |
+| Entropy | 0.9108 | 0.8488 | +0.062 |
+| Centroid | +0.026 Hz | −0.252 Hz | — |
+| f_BPF measured | **199.36 Hz** | None (لا خط) | theory 200 Hz |
+| v_tip / f_μD,max | 75.398 m/s / **1886.26 Hz** | — | Nyquist ±500 Hz → aliasing |
+
+**RPM sweep (L0، 2s) — f_BPF theory vs measured / BW:**
+
+| RPM | f_BPF theory | f_BPF measured | BW |
+|---:|---:|---:|---:|
+| 3000 | 100.0 | **99.73** | 150.44 Hz |
+| 4500 | 150.0 | **149.72** | 219.17 Hz |
+| 6000 | 200.0 | **199.52** | 267.28 Hz |
+| 7500 | 250.0 | **250.18** | 256.18 Hz |
+
+**Pitch sweep (6000 RPM):** BW = 267.28 / 266.16 / 259.63 / **209.83** Hz عند 0/15/30/45°.
+**Radius sweep (6000 RPM):** BW = 183.99 / 276.12 / 267.28 / 247.12 Hz عند 0.06/0.09/0.12/0.15 m.
+
+> **ملاحظة علمية:** BW مش monotonic مع RPM/radius بسبب **aliasing** عند `fs_slow=1000 Hz` — الرقم الفيزيائي ±1.89 kHz أكبر من Nyquist. ده موثق في `experiments/E06/limitations.md`، ومش "خطأ" في النموذج.
+
+### 7.4 تغييرات العقود
+
+- `RotorSpec`: `radius_m` (default 0.12، >0) · `pitch_deg` (0–90) · `enabled` (default false) · `blades` 1–8.
+- `configs/scene.yaml`: `radius_m: 0.12` · `pitch_deg: 0.0` · `enabled: false`.
+- `features.parquet`: بقى **23 عمود** — زاد `f_bpf_hz`, `rotor_blades`, `rotor_rpm`, `blade_radius_m`, `pitch_deg`, `window`, و`fs_slow` بقى القيمة الفعلية.
+- إصلاح bug: `split` و`recording_id` بقوا من `split_for_label`/`recording_for_label` (مش substring `"rotor" in "no_rotor"`).
+
+### 7.5 قرارات مقفولة
+
+1. **Rotor OFF افتراضيًا** — `iq.h5` و`features.parquet` الأصليين متغيروش.
+2. **`iq_rotor.h5` منفصل** + مستويات S5 في `data/processed/rotor/` — صفر regression.
+3. **الضوضاء من body فقط** في مسار الـrotor، عشان الـablation يستخدم نفس noise realisation/level.
+4. **E06 main على L2 (10s)** و**sweeps على L0 (2s)** — لعزل تأثير البارامتر عن impairments.
+5. **Single-target `const_v` فقط**؛ أي multi-target rotor يترفض بـ`NotImplementedError`.
+
+### 7.6 إعادة التوليد
+
+```bash
+# rotor record + S5 ladder + E06 (كامل، ~90s)
+python tools/run_e06_rotor.py --config experiments/E06/config.yaml
+
+# إعادة التحليل/الرسومات فقط (reuse iq_rotor/L2)
+python tools/run_e06_rotor.py --config experiments/E06/config.yaml --skip-main
+
+# الاختبارات
+python -m pytest tests/ -q          # 292 passed
+```
+
+### 7.7 القيود (إلزامية في أي عرض)
+
+- **Aliasing:** f_μD,max ≈ ±1.89 kHz مقابل Nyquist ±500 Hz — التوافقيات العليا وطرف الشفرة يعملوا aliasing.
+- **RCS:** `rcs_sqm` ثابت (0.05 m²) ومقسوم على الشفرات، والـbody محتفظ بالـRCS الكامل — مش ميزانية RCS معايرة.
+- **النموذج:** point scatterers عند طرف الشفرة؛ مفيش blade flex / aeroelasticity / body shadowing.
+- **النطاق:** مفيش Sionna/PX4/KTH/measured data — كله SYNTHETIC.
+- **Domain gap:** KTH (77 GHz FMCW) لسه Phase 3 / E07، وممنوع التدريب قبل بوابة Simulation.
+
+### 7.8 الاختبارات (292)
+
+`16 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 16 S9 + 15 KTH + 23 Rotor + 8 Integration = 292`
+
+### 7.9 الجاي
+
+- **S10** Tracking/Dashboard، ثم **S11** Trust.
+- **Phase 3 / E07:** KTH مع فريق AI بعد البوابة.
+- **Phase 2 tracks أخرى:** Sionna RT (S4+S5) وPX4 (S2) — مسارات مستقلة، مش جزء من Track C.
+
+**توقيع:** S9 Phase 2 مسلَّم — 292/292 · E06 كاملة · كل مخرج SYNTHETIC · domain gap في كل صف.
