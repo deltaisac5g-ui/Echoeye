@@ -31,3 +31,6 @@ targets:
     rotor:
       blades: 2               # نموذج المروحة (S9): f_BPF = blades * rpm / 60
       rpm: 6000
+      radius_m: 0.12          # نص قطر الشفرة (S9 Phase 2): v_tip = ωr ≈ 75.4 m/s → f_μD,max ≈ 1.89 kHz
+      pitch_deg: 0.0          # زاوية ميل الشفرة عن مستوى الدوران (Phase 2)
+      enabled: false          # مقفول افتراضيًا — يتفتح فقط في تجربة E06

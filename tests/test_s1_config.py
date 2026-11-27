@@ -107,3 +107,64 @@ class TestContractRejection:
         )
         with pytest.raises(SceneError, match="data contract"):
             load_scene(bad)
+
+
+def _scene_with_rotor(tmp_path: Path, rotor_lines: str) -> Path:
+    """A minimal valid scene with a custom rotor block."""
+    path = tmp_path / "scene_rotor.yaml"
+    path.write_text(
+        "scenario_id: S-0001\nseed: 42\n"
+        "geometry:\n  frame: ENU\n"
+        "  tx_xyz_m: [0, 0, 30]\n  rx_xyz_m: [500, 0, 10]\n"
+        "nr:\n  fc_hz: 3.75e+09\n  scs_khz: 30\n  bw_hz: 1.0e+08\n  n_fft: 4096\n"
+        "channel:\n  snr_db: 15.0\n  impairments_level: L0\n"
+        "targets:\n"
+        "  - target_id: T-01\n    motion: const_v\n"
+        "    p0_m: [250, 100, 60]\n    v0_mps: [0, -20, 0]\n    rcs_sqm: 0.05\n"
+        "    rotor:\n" + rotor_lines,
+        encoding="utf-8",
+    )
+    return path
+
+
+class TestRotorContract:
+    """Phase 2 rotor contract: radius, pitch, and the opt-in flag."""
+
+    def test_shipped_scene_has_phase2_rotor_fields(self, scene_path):
+        rotor = load_scene(scene_path)["targets"][0]["rotor"]
+        assert rotor["radius_m"] == pytest.approx(0.12)
+        assert rotor["pitch_deg"] == pytest.approx(0.0)
+        assert rotor["enabled"] is False
+
+    def test_legacy_rotor_defaults(self, tmp_path: Path):
+        path = _scene_with_rotor(tmp_path, "      blades: 2\n      rpm: 6000\n")
+        rotor = load_scene(path)["targets"][0]["rotor"]
+        assert rotor["radius_m"] == pytest.approx(0.12)
+        assert rotor["pitch_deg"] == pytest.approx(0.0)
+        assert rotor["enabled"] is False
+
+    def test_enabled_parses_true(self, tmp_path: Path):
+        path = _scene_with_rotor(
+            tmp_path,
+            "      blades: 2\n      rpm: 6000\n      radius_m: 0.12\n      enabled: true\n",
+        )
+        assert load_scene(path)["targets"][0]["rotor"]["enabled"] is True
+
+    def test_negative_radius_rejected(self, tmp_path: Path):
+        path = _scene_with_rotor(
+            tmp_path, "      blades: 2\n      rpm: 6000\n      radius_m: -0.1\n"
+        )
+        with pytest.raises(SceneError, match="data contract"):
+            load_scene(path)
+
+    def test_pitch_out_of_range_rejected(self, tmp_path: Path):
+        path = _scene_with_rotor(
+            tmp_path, "      blades: 2\n      rpm: 6000\n      pitch_deg: 95\n"
+        )
+        with pytest.raises(SceneError, match="data contract"):
+            load_scene(path)
+
+    def test_blades_above_eight_rejected(self, tmp_path: Path):
+        path = _scene_with_rotor(tmp_path, "      blades: 9\n      rpm: 6000\n")
+        with pytest.raises(SceneError, match="data contract"):
+            load_scene(path)

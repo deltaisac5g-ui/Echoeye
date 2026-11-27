@@ -46,10 +46,19 @@ class SceneError(ValueError):
 
 
 class RotorSpec(BaseModel):
-    """Toy rotor model parameters consumed by S9 (micro-Doppler)."""
+    """Rotor parameters consumed by S9 (micro-Doppler).
 
-    blades: int = Field(gt=0)
+    Phase 2 adds the blade radius, pitch, and an explicit enable flag. The
+    defaults keep legacy scenes (blades + rpm only) loading unchanged; the
+    rotor is OFF unless a scene opts in, so production ``iq.h5`` stays
+    bit-identical to Phase 1.
+    """
+
+    blades: int = Field(gt=0, le=8)
     rpm: Number = Field(ge=0)
+    radius_m: Number = Field(default=0.12, gt=0)
+    pitch_deg: Number = Field(default=0.0, ge=0.0, le=90.0)
+    enabled: bool = False
 
 
 class TargetSpec(BaseModel):
