@@ -20,7 +20,12 @@ from echoeye.channel.geometry import C_MPS, GEOMETRY_COLUMNS, compute_geometry
 from echoeye.channel.doppler import DOPPLER_COLUMNS, compute_doppler
 from echoeye.channel.link import LINK_COLUMNS, compute_link, fspl_db, make_noise, noise_variance
 from echoeye.channel.echo_gt import ECHO_GT_COLUMNS, build_echo_gt, write_echo_gt_files
-from echoeye.channel.synthesis import synth_echo_row, write_iq_h5
+from echoeye.channel.synthesis import (
+    echo_grid,
+    synth_echo_multi_row,
+    synth_echo_row,
+    write_iq_h5,
+)
 
 __all__ = [
     "C_MPS",
@@ -36,4 +41,8 @@ __all__ = [
     "ECHO_GT_COLUMNS",
     "build_echo_gt",
     "write_echo_gt_files",
+    "echo_grid",
+    "synth_echo_multi_row",
+    "synth_echo_row",
+    "write_iq_h5",
 ]

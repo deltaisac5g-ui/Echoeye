@@ -29,6 +29,7 @@ import hashlib
 import json
 import sys
 from pathlib import Path
+from typing import Sequence
 
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if __name__ == "__main__":
@@ -75,6 +76,25 @@ def load_s3_waveform(nr_config_path: str | Path | None = None):
     return cfg, grid, tx, tx_path
 
 
+def echo_grid(
+    beacon_grid: np.ndarray,
+    tau_s: float,
+    alpha_mag: float,
+    alpha_phase_rad: float,
+    scs_khz: float,
+) -> np.ndarray:
+    """Frequency-domain echo contribution (before the IFFT).
+
+    Keeping the grid separate lets the rotor model sum the body and every
+    blade scatterer in the frequency domain and pay for ONE IFFT per row.
+    """
+    n_fft = beacon_grid.shape[0]
+    delta_f = float(scs_khz) * 1e3
+    f_k = (np.arange(n_fft) - n_fft / 2.0) * delta_f
+    delayed_grid = beacon_grid * np.exp(-1j * 2.0 * np.pi * f_k * float(tau_s))
+    return delayed_grid * float(alpha_mag) * np.exp(1j * float(alpha_phase_rad))
+
+
 def synth_echo_row(
     beacon_grid: np.ndarray,
     tau_s: float,
@@ -88,16 +108,27 @@ def synth_echo_row(
     ramp uses each subcarrier's physical frequency f_k = (k − N/2)·Δf; a
     delay of τ shifts time by τ, i.e. multiplies the spectrum by e^(−j2πfτ).
     """
-    n_fft = beacon_grid.shape[0]
-    delta_f = float(scs_khz) * 1e3
-    f_k = (np.arange(n_fft) - n_fft / 2.0) * delta_f
-    delayed_grid = beacon_grid * np.exp(-1j * 2.0 * np.pi * f_k * float(tau_s))
-    return (
-        np.fft.ifft(np.fft.ifftshift(delayed_grid))
-        * np.sqrt(n_fft)
-        * float(alpha_mag)
-        * np.exp(1j * float(alpha_phase_rad))
-    )
+    grid = echo_grid(beacon_grid, tau_s, alpha_mag, alpha_phase_rad, scs_khz)
+    return np.fft.ifft(np.fft.ifftshift(grid)) * np.sqrt(beacon_grid.shape[0])
+
+
+def synth_echo_multi_row(
+    beacon_grid: np.ndarray,
+    components: Sequence[tuple[float, float, float]],
+    scs_khz: float,
+) -> np.ndarray:
+    """Sum several scatterers in the frequency domain, then one IFFT.
+
+    ``components`` = (tau_s, alpha_mag, alpha_phase_rad) per scatterer. The
+    body echo is simply the first component; rotor blades follow.
+    """
+    if not components:
+        raise ValueError("at least one echo component is required")
+    grid = None
+    for tau_s, alpha_mag, alpha_phase_rad in components:
+        part = echo_grid(beacon_grid, tau_s, alpha_mag, alpha_phase_rad, scs_khz)
+        grid = part if grid is None else grid + part
+    return np.fft.ifft(np.fft.ifftshift(grid)) * np.sqrt(beacon_grid.shape[0])
 
 
 def write_iq_h5(
@@ -107,6 +138,10 @@ def write_iq_h5(
     scene: dict | None = None,
     nr_config_path: str | Path | None = None,
     key_df: pd.DataFrame | None = None,
+    rotor: bool = False,
+    output_name: str | None = None,
+    scene_path: str | Path | None = None,
+    trajectory_df: pd.DataFrame | None = None,
 ) -> dict:
     """Synthesize the channel onto the S3 waveform and write ``iq.h5``.
 
@@ -116,11 +151,19 @@ def write_iq_h5(
     = every S2 row of the scenario. ``key_df`` injects an echo_gt subset
     directly (tests); provenance still references the mode's answer-key
     file. Returns a summary dict.
+
+    Phase 2 rotor: ``rotor=True`` adds the physical blade scatterers from
+    ``echoeye.microdoppler.rotor`` and writes a SEPARATE record
+    (``iq_rotor.h5`` by default); the default ``rotor=False`` path is
+    byte-identical to Phase 1. The scene's ``rotor.enabled`` must be true.
     """
     if scene is None:
         from echoeye.config import load_scene
 
-        scene = load_scene()
+        scene = load_scene(scene_path)
+    scene_file = Path(scene_path) if scene_path is not None else _REPO_ROOT / "configs" / "scene.yaml"
+    if not scene_file.is_file():
+        raise FileNotFoundError(f"scene file not found: {scene_file}")
 
     cfg, grid, _tx, tx_path = load_s3_waveform(nr_config_path)
     fs_hz = float(cfg["fs_hz"])
@@ -133,7 +176,48 @@ def write_iq_h5(
     key = key_df if key_df is not None else pd.read_parquet(gt_path)
     if n_rows is not None:
         key = key.iloc[:n_rows]
+    key = key.reset_index(drop=True)
     n_rows = len(key)
+
+    # ---- Phase 2 rotor setup (OFF by default; no extra work when False) ----
+    rotor_cfg = None
+    traj = None
+    rotor_tx = rotor_rx = rotor_rcs = rotor_fc = None
+    if rotor:
+        from echoeye.microdoppler.rotor import config_from_scene, scatterer_row
+
+        rotor_cfg = config_from_scene(scene)
+        if not rotor_cfg.enabled:
+            raise ValueError("rotor=True requires scene.targets[0].rotor.enabled: true")
+        if trajectory_df is not None:
+            traj = trajectory_df.reset_index(drop=True)
+        else:
+            traj_path = _REPO_ROOT / "data" / "processed" / f"trajectory_{mode}.parquet"
+            if not traj_path.is_file():
+                raise FileNotFoundError(f"trajectory file not found: {traj_path}")
+            traj = pd.read_parquet(traj_path)
+        traj = traj.iloc[:n_rows].reset_index(drop=True)
+        if len(traj) != n_rows:
+            raise ValueError(f"trajectory has {len(traj)} rows for {n_rows} echo_gt rows")
+        if not np.allclose(
+            traj["t_sec"].to_numpy(dtype=float),
+            key["t_sec"].to_numpy(dtype=float),
+            atol=1e-9,
+        ):
+            raise ValueError("trajectory rows are not time-aligned with echo_gt")
+        if not np.array_equal(
+            traj["target_id"].astype(str).to_numpy(),
+            key["target_id"].astype(str).to_numpy(),
+        ):
+            raise ValueError("trajectory target_ids are not aligned with echo_gt")
+        if key["target_id"].nunique() != 1:
+            raise NotImplementedError(
+                "rotor model supports the official single-target scenario only"
+            )
+        rotor_tx = np.asarray(scene["geometry"]["tx_xyz_m"], dtype=float)
+        rotor_rx = np.asarray(scene["geometry"]["rx_xyz_m"], dtype=float)
+        rotor_rcs = float(scene["targets"][0]["rcs_sqm"])
+        rotor_fc = float(scene["nr"]["fc_hz"])
 
     # Per-target synthesis: group rows by target, synthesize, then SUM per
     # time-step (the receiver sees the superposition).
@@ -153,13 +237,34 @@ def write_iq_h5(
         for r in rows:
             ti = time_index[r]
             row = key.loc[r]
-            echo = synth_echo_row(
-                beacon_grid,
-                float(row["tau_s"]),
-                float(row["alpha_mag"]),
-                float(row["alpha_phase_rad"]),
-                scs_khz,
-            )
+            if rotor_cfg is None:
+                echo = synth_echo_row(
+                    beacon_grid,
+                    float(row["tau_s"]),
+                    float(row["alpha_mag"]),
+                    float(row["alpha_phase_rad"]),
+                    scs_khz,
+                )
+            else:
+                traj_row = traj.iloc[int(r)]
+                taus, alphas, phases = scatterer_row(
+                    traj_row[["x_m", "y_m", "z_m"]].to_numpy(dtype=float),
+                    float(row["t_sec"]),
+                    rotor_tx,
+                    rotor_rx,
+                    rotor_cfg,
+                    rcs_sqm=rotor_rcs,
+                    fc_hz=rotor_fc,
+                )
+                components = [
+                    (float(row["tau_s"]), float(row["alpha_mag"]), float(row["alpha_phase_rad"])),
+                    *[
+                        (float(taus[i]), float(alphas[i]), float(phases[i]))
+                        for i in range(len(taus))
+                    ],
+                ]
+                echo = synth_echo_multi_row(beacon_grid, components, scs_khz)
+
             sig_power = float(np.mean(np.abs(echo) ** 2))
             if sig_power > 0:
                 noise = make_noise(
@@ -172,15 +277,20 @@ def write_iq_h5(
             "rows": int(len(rows)),
             "t_min": float(grp["t_sec"].min()),
             "t_max": float(grp["t_sec"].max()),
+            "rotor_scatterers": int(rotor_cfg.n_scatterers) if rotor_cfg is not None else 0,
         }
 
     out_dir = Path(output_dir) if output_dir is not None else DEFAULT_OUTPUT_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
-    fname = "iq.h5" if mode == "const_v" else f"iq_{mode}.h5"
+    if output_name is not None:
+        fname = output_name
+    elif rotor:
+        fname = "iq_rotor.h5" if mode == "const_v" else f"iq_{mode}_rotor.h5"
+    else:
+        fname = "iq.h5" if mode == "const_v" else f"iq_{mode}.h5"
     out_path = out_dir / fname
 
     traj_path = _REPO_ROOT / "data" / "processed" / f"trajectory_{mode}.parquet"
-    scene_path = _REPO_ROOT / "configs" / "scene.yaml"
     impairments = str(scene["channel"]["impairments_level"])
 
     # index-aligned meta (time-grid snapshot of the answer key, first target
@@ -216,17 +326,36 @@ def write_iq_h5(
         h5.attrs["per_target_rows"] = json.dumps(per_target_meta)
         h5.attrs["sha256_tx_samples"] = _sha256(tx_path)
         h5.attrs["sha256_srs_grid"] = _sha256(_REPO_ROOT / "data" / "processed" / "srs_grid.npy")
-        h5.attrs["sha256_scene"] = _sha256(scene_path)
+        h5.attrs["sha256_scene"] = _sha256(scene_file)
         h5.attrs["sha256_trajectory"] = _sha256(traj_path)
         h5.attrs["sha256_echo_gt"] = _sha256(gt_path)
-        h5.attrs["health_flags"] = json.dumps([
+        h5.attrs["rotor_enabled"] = bool(rotor_cfg is not None)
+        if rotor_cfg is not None:
+            h5.attrs["rotor_blades"] = int(rotor_cfg.blades)
+            h5.attrs["rotor_rpm"] = float(rotor_cfg.rpm)
+            h5.attrs["rotor_radius_m"] = float(rotor_cfg.radius_m)
+            h5.attrs["rotor_pitch_deg"] = float(rotor_cfg.pitch_deg)
+            h5.attrs["n_rotor_scatterers"] = int(rotor_cfg.n_scatterers)
+        flags = [
             "nominal" if impairments == "L0" else f"impairments-{impairments}",
             "synthetic-data",
             "single-static-rcs",
-        ])
+        ]
+        if rotor_cfg is not None:
+            flags.extend([
+                "rotor-enabled",
+                f"rotor-blades{rotor_cfg.blades}",
+                f"rotor-rpm{rotor_cfg.rpm:g}",
+                f"rotor-radius{rotor_cfg.radius_m:g}m",
+                f"rotor-pitch{rotor_cfg.pitch_deg:g}deg",
+            ])
+        h5.attrs["health_flags"] = json.dumps(flags)
         h5.attrs["coordinate_frame"] = scene["geometry"]["frame"]
-        h5.attrs["echo_model"] = "alpha=√σ/(Rt·Rr)·e^(−j2πfc·τ); freq-domain fractional delay; doppler intrinsic"
-        h5.attrs["tool_version"] = "echoeye-s4-m5-1.0"
+        echo_model = "alpha=√σ/(Rt·Rr)·e^(−j2πfc·τ); freq-domain fractional delay; doppler intrinsic"
+        if rotor_cfg is not None:
+            echo_model += "; rotor=physical blade scatterers with exact bistatic delay per blade"
+        h5.attrs["echo_model"] = echo_model
+        h5.attrs["tool_version"] = "echoeye-s4-m5-1.1" if rotor_cfg is not None else "echoeye-s4-m5-1.0"
 
     return {
         "path": out_path,
@@ -234,22 +363,38 @@ def write_iq_h5(
         "n_time": n_time,
         "n_fft": n_fft,
         "targets": list(per_target_meta.keys()),
+        "rotor": bool(rotor_cfg is not None),
+        "n_rotor_scatterers": int(rotor_cfg.n_scatterers) if rotor_cfg is not None else 0,
         "sha256_iq": _sha256(out_path),
         "size_mb": round(out_path.stat().st_size / 1e6, 2),
     }
 
 
-if __name__ == "__main__":  # standalone: python src/echoeye/channel/synthesis.py [mode] [n_rows]
+if __name__ == "__main__":  # standalone: python src/echoeye/channel/synthesis.py [mode] [n_rows] [--rotor]
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Arabic output on cp1252 consoles
-    mode = sys.argv[1] if len(sys.argv) > 1 else "const_v"
-    n_rows = int(sys.argv[2]) if len(sys.argv) > 2 else None
-    summary = write_iq_h5(mode=mode, n_rows=n_rows)
+
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = [a for a in sys.argv[1:] if a.startswith("--")]
+    mode = args[0] if args else "const_v"
+    n_rows = int(args[1]) if len(args) > 1 else None
+    rotor = "--rotor" in flags
+    scene = None
+    if rotor:
+        from echoeye.config import load_scene
+
+        scene = load_scene()
+        # CLI override: the base scene keeps enabled:false; the explicit flag
+        # turns the rotor on for this run and the attrs record the parameters.
+        scene["targets"][0]["rotor"]["enabled"] = True
+
+    summary = write_iq_h5(mode=mode, n_rows=n_rows, rotor=rotor, scene=scene)
     print("=" * 60)
     print("EchoEye | S4-M5 iq synthesis ->", summary["path"].name)
     print("=" * 60)
     print(f"mode        : {summary['mode']}")
     print(f"n_time      : {summary['n_time']}")
     print(f"targets     : {summary['targets']}")
+    print(f"rotor       : {summary['rotor']} ({summary['n_rotor_scatterers']} scatterers)")
     print(f"size        : {summary['size_mb']} MB")
     print(f"sha256(iq)  : {summary['sha256_iq'][:16]}")
