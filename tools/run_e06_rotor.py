@@ -533,6 +533,7 @@ def main(argv: list[str] | None = None) -> int:
         data_dir / "iq_L2.h5", data_dir / "iq_L3.h5",
         data_dir / "s5_metrics.json", features_path, metrics_path,
         *fig_paths, out_dir / "limitations.md", out_dir / "README.md",
+        *sorted((data_dir / "spectrograms").glob("*.npy")),
     ]
     code = [
         ROOT / "src" / "echoeye" / "channel" / "synthesis.py",

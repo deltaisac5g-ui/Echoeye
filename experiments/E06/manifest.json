@@ -29,14 +29,29 @@
     "experiments/E06/figures/fig_bw_vs_radius.png": "a59458df6bb2e8016f10a9438af65582b807fd7940467c228a31a2cd2a689e3a",
     "experiments/E06/figures/fig_modulation_vs_rpm.png": "6bf23a2ded2a56c0f9a0c0ec3c7caf9fd55cbf62a0ce6e056138079e921ea4de",
     "experiments/E06/limitations.md": "164d2331eb523f79cc08d66509dda14db5ddcf651ab50af6b003e89c6098d423",
-    "experiments/E06/README.md": "8bab3e67f49b768b77628b4ac7eb2fc6d2a3f526a580ca345f562d3f466728c9"
+    "experiments/E06/README.md": "8bab3e67f49b768b77628b4ac7eb2fc6d2a3f526a580ca345f562d3f466728c9",
+    "data/processed/rotor/spectrograms/spec_E06-A-norotor-L2.npy": "601d9d80a67a014b1812aa8dc1a4c54457273bc1b5772de52ddb42976a18327f",
+    "data/processed/rotor/spectrograms/spec_E06-A-rotor-L2.npy": "489c8acc6f21496c11fdf132a4d1094e7c592cb8474f4cdf96474d7840b9ea25",
+    "data/processed/rotor/spectrograms/spec_E06-B-norotor-L0.npy": "308b960cce8601d60ba5c5ea9ab42a9155e9732414e6e814227d47194c7dc55e",
+    "data/processed/rotor/spectrograms/spec_E06-pitch-0.npy": "9ac428d75b8bfa8b9207755191ae8dbb70831692c595ad401a4794415856be27",
+    "data/processed/rotor/spectrograms/spec_E06-pitch-15.npy": "e93033ce80c35b3d65e420fe74fdc0f57a681ada4d2873cfb97a2dfe485eee01",
+    "data/processed/rotor/spectrograms/spec_E06-pitch-30.npy": "c97757b2ed8c48953f30645dfa9ebd048f27dd7539b2b75da2e5612ae3ce0cb0",
+    "data/processed/rotor/spectrograms/spec_E06-pitch-45.npy": "bfd507ba5ef7d8f7ba2287826daed00e139c01de0e02ca63e0465b1d89233bc7",
+    "data/processed/rotor/spectrograms/spec_E06-radius-0.06.npy": "d4199114de8b2390f830fcc79fc8a9b3da1a24e5a7b2cbe6f253c72d03cc82eb",
+    "data/processed/rotor/spectrograms/spec_E06-radius-0.09.npy": "542bf056fe8322db15c826cec12aa03b0fcdc000b7ab1d5ab896de70b96e6afb",
+    "data/processed/rotor/spectrograms/spec_E06-radius-0.12.npy": "9ac428d75b8bfa8b9207755191ae8dbb70831692c595ad401a4794415856be27",
+    "data/processed/rotor/spectrograms/spec_E06-radius-0.15.npy": "3d9932358077981ab5574fd893c9e80007cc59ec773f6cfe919b153e105add3e",
+    "data/processed/rotor/spectrograms/spec_E06-rpm-3000.npy": "c523cdc7acb3f729bb564d4b9383fee4c0c818d4113bc3d28657747d6b023419",
+    "data/processed/rotor/spectrograms/spec_E06-rpm-4500.npy": "eea70d6f9daac253c4905c4f8a7b48d80596c4893c64c179b694315401644e72",
+    "data/processed/rotor/spectrograms/spec_E06-rpm-6000.npy": "9ac428d75b8bfa8b9207755191ae8dbb70831692c595ad401a4794415856be27",
+    "data/processed/rotor/spectrograms/spec_E06-rpm-7500.npy": "8b1fa403531f73bf92458bf9f7491a252fc88c357ba1c541db71433f6bf9d7ec"
   },
   "code": {
     "src/echoeye/channel/synthesis.py": "0ddaf8b5b79c987b554b833613a44c8d070a76024989b4e5d71d3ec885224b7b",
     "src/echoeye/microdoppler/rotor.py": "189943fbf5fb45b5aab57787f5759329cdd295aaf3be381d235e9ffd95f17355",
     "src/echoeye/microdoppler/features.py": "da908bb20d122124b39c69767aa470a611062837180fe9080c71b675920cf4af",
     "src/echoeye/microdoppler/stft.py": "2369f8876bf0f3e78ec4bf758d38de3f4f334dbc210b9395ff99344555bee4fd",
-    "tools/run_e06_rotor.py": "087966ed69c7b358fc4c34624bbeb53127a41f8353ab03d446efeba4869f9903"
+    "tools/run_e06_rotor.py": "c7f6f1beadaee02a06b6b4e9906aab75d97ee8203d5f0f1b11865197b8439243"
   },
   "domain_gap": "Domain gap: features are computed from a synthetic 5G-NR rotor model (fc 3.75 GHz, fs_slow 1000 Hz, f_BPF from scene.yaml). Real micro-UAV datasets (e.g., KTH) use 77 GHz FMCW — same physics, different radar. Never claim equivalence; KTH training is post-simulation-gate only."
 }
