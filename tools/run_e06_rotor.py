@@ -201,14 +201,14 @@ def _feature_row(
 
 def _synth_case(
     base_scene: dict, params: dict, n_rows: int, out_dir: Path,
-    rotor: bool, output_name: str,
+    rotor: bool, output_name: str, scene_path: Path | None = None,
 ) -> Path:
     scene = _scene(base_scene, params) if rotor else copy.deepcopy(base_scene)
     if not rotor:
         scene["targets"][0]["rotor"]["enabled"] = False
     summary = write_iq_h5(
         mode="const_v", n_rows=n_rows, rotor=rotor, output_dir=out_dir,
-        scene=scene, output_name=output_name,
+        scene=scene, output_name=output_name, scene_path=scene_path,
     )
     return Path(summary["path"])
 
@@ -316,6 +316,7 @@ def _write_readme(path: Path) -> None:
         "python tools/run_e06_rotor.py --config experiments/E06/config.yaml\n"
         "```\n\n"
         "Artifacts:\n"
+        "- `scene_rotor.yaml` — the exact scene used for the rotor record (`enabled: true`)\n"
         "- `metrics.json` — ablation + RPM/pitch/radius sweeps\n"
         "- `figures/` — spectrogram ablation, BW sweeps, modulation vs RPM\n"
         "- `manifest.json` — sha256 of inputs, outputs, and code\n"
@@ -352,6 +353,9 @@ def main(argv: list[str] | None = None) -> int:
 
     rotor_params = dict(cfg["rotor"])
     rotor_params["enabled"] = True
+    rotor_scene = _scene(base_scene, rotor_params)
+    rotor_scene_path = out_dir / "scene_rotor.yaml"
+    rotor_scene_path.write_text(yaml.safe_dump(rotor_scene, sort_keys=False), encoding="utf-8")
     t0 = time.time()
 
     # ---------------- main record + S5 ladder ----------------
@@ -360,6 +364,7 @@ def main(argv: list[str] | None = None) -> int:
         rotor_iq = _synth_case(
             base_scene, rotor_params, int(cfg["main"]["n_rows"] or 0) or None,
             data_dir, rotor=True, output_name="iq_rotor.h5",
+            scene_path=rotor_scene_path,
         )
         print(f"[E06] rotor record: {rel(rotor_iq)}")
         print("[E06] running S5 ladder L1→L3…")
@@ -491,6 +496,7 @@ def main(argv: list[str] | None = None) -> int:
                 float(cfg["carrier_hz"])) > float(cfg["stft"]["fs_slow"]) / 2.0),
         },
         "artifacts": {
+            "scene_rotor": rel(rotor_scene_path),
             "rotor_iq": rel(data_dir / "iq_rotor.h5"),
             "rotor_levels": [rel(data_dir / f"iq_{lvl}.h5") for lvl in ("L1", "L2", "L3")],
             "s5_metrics": rel(data_dir / "s5_metrics.json"),
@@ -519,7 +525,7 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---------------- manifest ----------------
     inputs = [
-        args.config, ROOT / "configs" / "scene.yaml",
+        args.config, rotor_scene_path, ROOT / "configs" / "scene.yaml",
         ROOT / "data" / "processed" / "echo_gt_const_v.parquet",
         ROOT / "data" / "processed" / "trajectory_const_v.parquet",
         ROOT / "configs" / "nr_config.yaml",

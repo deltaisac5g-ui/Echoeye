@@ -7,6 +7,7 @@ python tools/run_e06_rotor.py --config experiments/E06/config.yaml
 ```
 
 Artifacts:
+- `scene_rotor.yaml` — the exact scene used for the rotor record (`enabled: true`)
 - `metrics.json` — ablation + RPM/pitch/radius sweeps
 - `figures/` — spectrogram ablation, BW sweeps, modulation vs RPM
 - `manifest.json` — sha256 of inputs, outputs, and code

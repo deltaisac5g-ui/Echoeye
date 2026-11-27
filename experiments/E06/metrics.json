@@ -351,6 +351,7 @@
     "aliasing": true
   },
   "artifacts": {
+    "scene_rotor": "experiments/E06/scene_rotor.yaml",
     "rotor_iq": "data/processed/rotor/iq_rotor.h5",
     "rotor_levels": [
       "data/processed/rotor/iq_L1.h5",

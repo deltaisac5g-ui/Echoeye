@@ -1,0 +1,38 @@
+scenario_id: S-0001
+seed: 42
+geometry:
+  frame: ENU
+  tx_xyz_m:
+  - 0.0
+  - 0.0
+  - 30.0
+  rx_xyz_m:
+  - 500.0
+  - 0.0
+  - 10.0
+nr:
+  fc_hz: 3750000000.0
+  scs_khz: 30.0
+  bw_hz: 100000000.0
+  n_fft: 4096
+channel:
+  snr_db: 15.0
+  impairments_level: L0
+targets:
+- target_id: T-01
+  motion: const_v
+  p0_m:
+  - 250.0
+  - 100.0
+  - 60.0
+  v0_mps:
+  - 0.0
+  - -20.0
+  - 0.0
+  rcs_sqm: 0.05
+  rotor:
+    blades: 2
+    rpm: 6000.0
+    radius_m: 0.12
+    pitch_deg: 0.0
+    enabled: true
