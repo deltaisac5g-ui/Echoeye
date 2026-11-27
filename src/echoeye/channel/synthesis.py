@@ -245,6 +245,7 @@ def write_iq_h5(
                     float(row["alpha_phase_rad"]),
                     scs_khz,
                 )
+                sig_power = float(np.mean(np.abs(echo) ** 2))
             else:
                 traj_row = traj.iloc[int(r)]
                 taus, alphas, phases = scatterer_row(
@@ -256,16 +257,28 @@ def write_iq_h5(
                     rcs_sqm=rotor_rcs,
                     fc_hz=rotor_fc,
                 )
-                components = [
-                    (float(row["tau_s"]), float(row["alpha_mag"]), float(row["alpha_phase_rad"])),
-                    *[
-                        (float(taus[i]), float(alphas[i]), float(phases[i]))
-                        for i in range(len(taus))
-                    ],
-                ]
-                echo = synth_echo_multi_row(beacon_grid, components, scs_khz)
+                # One IFFT for the full signal; the noise variance is derived
+                # from the BODY grid only, so the rotor/no-rotor ablation uses
+                # exactly the same noise realisation and level.
+                center_grid = echo_grid(
+                    beacon_grid,
+                    float(row["tau_s"]),
+                    float(row["alpha_mag"]),
+                    float(row["alpha_phase_rad"]),
+                    scs_khz,
+                )
+                grid = center_grid
+                for i in range(len(taus)):
+                    grid = grid + echo_grid(
+                        beacon_grid,
+                        float(taus[i]),
+                        float(alphas[i]),
+                        float(phases[i]),
+                        scs_khz,
+                    )
+                echo = np.fft.ifft(np.fft.ifftshift(grid)) * np.sqrt(n_fft)
+                sig_power = float(np.mean(np.abs(center_grid) ** 2))
 
-            sig_power = float(np.mean(np.abs(echo) ** 2))
             if sig_power > 0:
                 noise = make_noise(
                     n_fft, sig_power, float(scene["channel"]["snr_db"]),

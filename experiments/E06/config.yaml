@@ -1,0 +1,31 @@
+# E06 — Phase 2 rotor micro-Doppler experiment
+# Official reference: PLAN_COMPLETE.md (S9) + خطة_المراحل_2-5.md (Track C)
+# Every number has a unit; the source is SYNTHETIC (5G-NR simulator).
+experiment: E06-rotor-phase2
+scenario_id: S-0001
+seed: 42
+source: synthetic
+scene: configs/scene.yaml
+
+rotor:
+  blades: 2
+  rpm: 6000
+  radius_m: 0.12
+  pitch_deg: 0.0
+  enabled: true
+
+main:
+  level: L2          # full record, same impairment ladder as Phase 1
+  n_rows: null       # null = all 10,000 rows
+
+stft:
+  nperseg: 256
+  overlap: 128
+  fs_slow: 1.0e+03
+  window: hann
+
+sweeps:
+  n_rows: 2000       # 2 s CPI, L0 (isolates the rotor parameter effect)
+  rpm: [3000, 4500, 6000, 7500]
+  pitch_deg: [0, 15, 30, 45]
+  radius_m: [0.06, 0.09, 0.12, 0.15]

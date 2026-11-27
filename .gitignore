@@ -12,3 +12,6 @@ __pycache__/
 .pytest_cache/
 # مخرجات مؤقتة
 results/*.tmp
+
+# Phase 2 rotor IQ records (large, regenerated deterministically)
+data/processed/rotor/*.h5

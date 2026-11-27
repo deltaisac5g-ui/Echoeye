@@ -1,13 +1,372 @@
 {
- "rotor": {
-  "bandwidth_hz": 138.75,
-  "entropy": 0.343
- },
- "no_rotor": {
-  "bandwidth_hz": 23.95,
-  "entropy": 0.167
- },
- "bw_ratio": 5.8,
- "entropy_delta": 0.177,
- "domain_gap": "Domain gap: features are computed from a synthetic 5G-NR rotor model (fc 3.75 GHz, fs_slow 1000 Hz, f_BPF from scene.yaml). Real micro-UAV datasets (e.g., KTH) use 77 GHz FMCW — same physics, different radar. Never claim equivalence; KTH training is post-simulation-gate only."
+  "experiment": "E06-rotor-phase2",
+  "source": "SYNTHETIC",
+  "scenario_id": "S-0001",
+  "seed": 42,
+  "config": {
+    "experiment": "E06-rotor-phase2",
+    "scenario_id": "S-0001",
+    "seed": 42,
+    "source": "synthetic",
+    "scene": "configs/scene.yaml",
+    "rotor": {
+      "blades": 2,
+      "rpm": 6000,
+      "radius_m": 0.12,
+      "pitch_deg": 0.0,
+      "enabled": true
+    },
+    "main": {
+      "level": "L2",
+      "n_rows": null
+    },
+    "stft": {
+      "nperseg": 256,
+      "overlap": 128,
+      "fs_slow": 1000.0,
+      "window": "hann"
+    },
+    "sweeps": {
+      "n_rows": 2000,
+      "rpm": [
+        3000,
+        4500,
+        6000,
+        7500
+      ],
+      "pitch_deg": [
+        0,
+        15,
+        30,
+        45
+      ],
+      "radius_m": [
+        0.06,
+        0.09,
+        0.12,
+        0.15
+      ]
+    },
+    "carrier_hz": 3750000000.0,
+    "scenario_seed": 42,
+    "config_path": "experiments/E06/config.yaml"
+  },
+  "main": {
+    "rotor": {
+      "params": {
+        "blades": 2,
+        "rpm": 6000.0,
+        "radius_m": 0.12,
+        "pitch_deg": 0.0
+      },
+      "n_samples": 10000,
+      "centroid_hz": 0.026,
+      "bandwidth_hz": 207.63,
+      "entropy": 0.9108,
+      "f_bpf_theoretical_hz": 200.0,
+      "f_bpf_measured_hz": 199.356,
+      "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+      "v_tip_mps": 75.398,
+      "f_mud_max_theoretical_hz": 1886.261,
+      "aliasing": true
+    },
+    "no_rotor": {
+      "params": {
+        "blades": 2,
+        "rpm": 6000.0,
+        "radius_m": 0.12,
+        "pitch_deg": 0.0
+      },
+      "n_samples": 10000,
+      "centroid_hz": -0.252,
+      "bandwidth_hz": 134.872,
+      "entropy": 0.8488,
+      "f_bpf_theoretical_hz": 200.0,
+      "f_bpf_measured_hz": null,
+      "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+      "v_tip_mps": 75.398,
+      "f_mud_max_theoretical_hz": 1886.261,
+      "aliasing": true
+    },
+    "bw_ratio": 1.539,
+    "entropy_delta": 0.062,
+    "centroid_delta_hz": 0.278,
+    "target_bin_index": {
+      "rotor": 7,
+      "no_rotor": 7
+    },
+    "target_range_excess_m": {
+      "rotor": 16.118,
+      "no_rotor": 16.118
+    },
+    "rotor_l2_path": "data/processed/rotor/iq_L2.h5",
+    "no_rotor_l2_path": "data/processed/iq_L2.h5"
+  },
+  "sweeps": {
+    "baseline_no_rotor": {
+      "params": {
+        "blades": 2,
+        "rpm": 6000.0,
+        "radius_m": 0.12,
+        "pitch_deg": 0.0
+      },
+      "n_samples": 2000,
+      "centroid_hz": 143.918,
+      "bandwidth_hz": 60.168,
+      "entropy": 0.5335,
+      "f_bpf_theoretical_hz": 200.0,
+      "f_bpf_measured_hz": null,
+      "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+      "v_tip_mps": 75.398,
+      "f_mud_max_theoretical_hz": 1886.261,
+      "aliasing": true
+    },
+    "rpm": [
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 3000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": 148.761,
+        "bandwidth_hz": 150.437,
+        "entropy": 0.7468,
+        "f_bpf_theoretical_hz": 100.0,
+        "f_bpf_measured_hz": 99.731,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 37.699,
+        "f_mud_max_theoretical_hz": 943.13,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 4500.0,
+          "radius_m": 0.12,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": 103.789,
+        "bandwidth_hz": 219.17,
+        "entropy": 0.7471,
+        "f_bpf_theoretical_hz": 150.0,
+        "f_bpf_measured_hz": 149.719,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 56.549,
+        "f_mud_max_theoretical_hz": 1414.695,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -92.468,
+        "bandwidth_hz": 267.276,
+        "entropy": 0.7155,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 199.524,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 75.398,
+        "f_mud_max_theoretical_hz": 1886.261,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 7500.0,
+          "radius_m": 0.12,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -48.42,
+        "bandwidth_hz": 256.177,
+        "entropy": 0.6356,
+        "f_bpf_theoretical_hz": 250.0,
+        "f_bpf_measured_hz": 250.183,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 94.248,
+        "f_mud_max_theoretical_hz": 2357.826,
+        "aliasing": true
+      }
+    ],
+    "pitch_deg": [
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -92.468,
+        "bandwidth_hz": 267.276,
+        "entropy": 0.7155,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 199.524,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 75.398,
+        "f_mud_max_theoretical_hz": 1886.261,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 15.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -101.036,
+        "bandwidth_hz": 266.161,
+        "entropy": 0.7249,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 199.585,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 75.398,
+        "f_mud_max_theoretical_hz": 1886.261,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 30.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -65.68,
+        "bandwidth_hz": 259.633,
+        "entropy": 0.7273,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 200.012,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 75.398,
+        "f_mud_max_theoretical_hz": 1886.261,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 45.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": 63.568,
+        "bandwidth_hz": 209.828,
+        "entropy": 0.7052,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 199.707,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 75.398,
+        "f_mud_max_theoretical_hz": 1886.261,
+        "aliasing": true
+      }
+    ],
+    "radius_m": [
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.06,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": 122.411,
+        "bandwidth_hz": 183.989,
+        "entropy": 0.7232,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 196.899,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 37.699,
+        "f_mud_max_theoretical_hz": 943.13,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.09,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -71.615,
+        "bandwidth_hz": 276.119,
+        "entropy": 0.7724,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 200.012,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 56.549,
+        "f_mud_max_theoretical_hz": 1414.695,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.12,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -92.468,
+        "bandwidth_hz": 267.276,
+        "entropy": 0.7155,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 199.524,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 75.398,
+        "f_mud_max_theoretical_hz": 1886.261,
+        "aliasing": true
+      },
+      {
+        "params": {
+          "blades": 2,
+          "rpm": 6000.0,
+          "radius_m": 0.15,
+          "pitch_deg": 0.0
+        },
+        "n_samples": 2000,
+        "centroid_hz": -6.337,
+        "bandwidth_hz": 247.121,
+        "entropy": 0.6721,
+        "f_bpf_theoretical_hz": 200.0,
+        "f_bpf_measured_hz": 199.646,
+        "f_bpf_measurement_note": "lowest significant magnitude-modulation line (fundamental); harmonics can dominate for large tip excursions; None = below floor",
+        "v_tip_mps": 94.248,
+        "f_mud_max_theoretical_hz": 2357.826,
+        "aliasing": true
+      }
+    ]
+  },
+  "theory": {
+    "f_bpf_hz": 200.0,
+    "v_tip_mps": 75.39822368615503,
+    "f_mud_max_hz": 1886.2605197565135,
+    "aliasing": true
+  },
+  "artifacts": {
+    "rotor_iq": "data/processed/rotor/iq_rotor.h5",
+    "rotor_levels": [
+      "data/processed/rotor/iq_L1.h5",
+      "data/processed/rotor/iq_L2.h5",
+      "data/processed/rotor/iq_L3.h5"
+    ],
+    "s5_metrics": "data/processed/rotor/s5_metrics.json",
+    "features": "data/processed/rotor/features_rotor.parquet",
+    "figures": [
+      "experiments/E06/figures/fig_spectrogram_ablation.png",
+      "experiments/E06/figures/fig_bw_vs_rpm.png",
+      "experiments/E06/figures/fig_bw_vs_pitch.png",
+      "experiments/E06/figures/fig_bw_vs_radius.png",
+      "experiments/E06/figures/fig_modulation_vs_rpm.png"
+    ]
+  },
+  "domain_gap": "Domain gap: features are computed from a synthetic 5G-NR rotor model (fc 3.75 GHz, fs_slow 1000 Hz, f_BPF from scene.yaml). Real micro-UAV datasets (e.g., KTH) use 77 GHz FMCW — same physics, different radar. Never claim equivalence; KTH training is post-simulation-gate only.",
+  "runtime_s": 75.0
 }
