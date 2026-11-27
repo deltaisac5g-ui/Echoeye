@@ -10,6 +10,7 @@ Artifacts:
 - `metrics.json` — ablation + RPM/pitch/radius sweeps
 - `figures/` — spectrogram ablation, BW sweeps, modulation vs RPM
 - `manifest.json` — sha256 of inputs, outputs, and code
+- `run_log.json` — wall-clock runtime (excluded from the manifest)
 - `limitations.md` — aliasing, RCS split, noise model, scope
 - `phase1_snapshot/` — the Phase 1 toy-rotor E06 evidence
 

@@ -15,3 +15,4 @@ results/*.tmp
 
 # Phase 2 rotor IQ records (large, regenerated deterministically)
 data/processed/rotor/*.h5
+experiments/E06/run_log.json

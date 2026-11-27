@@ -15,6 +15,8 @@
   when blades are added, but the receiver-noise model is held fixed for a fair ablation.
 - **Sweeps:** RPM/pitch/radius sweeps use a 2 s L0 record to isolate the rotor parameter;
   the main ablation uses the full 10 s L2 record (thermal + IQ/CFO/SFO impairments).
+- **Runtime:** wall-clock runtime is written to `run_log.json` and excluded from the
+  reproducibility manifest; it is not part of the scientific result.
 - **Scope:** only the official single-target `const_v` scenario. Multi-target rotor support
   is rejected explicitly.
 - **Not included:** Sionna RT, PX4/Gazebo, KTH, or any measured data. Those belong to

@@ -297,6 +297,8 @@ def _write_limitations(path: Path) -> None:
         "  when blades are added, but the receiver-noise model is held fixed for a fair ablation.\n"
         "- **Sweeps:** RPM/pitch/radius sweeps use a 2 s L0 record to isolate the rotor parameter;\n"
         "  the main ablation uses the full 10 s L2 record (thermal + IQ/CFO/SFO impairments).\n"
+        "- **Runtime:** wall-clock runtime is written to `run_log.json` and excluded from the\n"
+        "  reproducibility manifest; it is not part of the scientific result.\n"
         "- **Scope:** only the official single-target `const_v` scenario. Multi-target rotor support\n"
         "  is rejected explicitly.\n"
         "- **Not included:** Sionna RT, PX4/Gazebo, KTH, or any measured data. Those belong to\n"
@@ -317,6 +319,7 @@ def _write_readme(path: Path) -> None:
         "- `metrics.json` — ablation + RPM/pitch/radius sweeps\n"
         "- `figures/` — spectrogram ablation, BW sweeps, modulation vs RPM\n"
         "- `manifest.json` — sha256 of inputs, outputs, and code\n"
+        "- `run_log.json` — wall-clock runtime (excluded from the manifest)\n"
         "- `limitations.md` — aliasing, RCS split, noise model, scope\n"
         "- `phase1_snapshot/` — the Phase 1 toy-rotor E06 evidence\n\n"
         "Data: `data/processed/rotor/` (`iq_rotor.h5`, `iq_L1..L3.h5`, `s5_metrics.json`,\n"
@@ -495,10 +498,18 @@ def main(argv: list[str] | None = None) -> int:
             "figures": [rel(p) for p in fig_paths],
         },
         "domain_gap": DOMAIN_GAP_NOTE,
-        "runtime_s": round(time.time() - t0, 2),
     }
+    runtime_s = round(time.time() - t0, 2)
     metrics_path = out_dir / "metrics.json"
     metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "run_log.json").write_text(
+        json.dumps({
+            "experiment": cfg["experiment"],
+            "runtime_s": runtime_s,
+            "note": "wall-clock metadata; excluded from the reproducibility manifest",
+        }, indent=2),
+        encoding="utf-8",
+    )
 
     features_path = data_dir / "features_rotor.parquet"
     write_features_parquet(feature_rows, features_path)
