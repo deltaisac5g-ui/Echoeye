@@ -235,6 +235,7 @@ def _plot_spectrogram(path: Path, no_rotor: tuple, rotor: tuple) -> None:
     axes[0].set_ylabel("Doppler (Hz)")
     fig.colorbar(mesh, ax=axes, label="power (dB)")
     fig.suptitle("E06 — rotor vs no-rotor at the target range bin (SYNTHETIC)")
+    fig.text(0.99, 0.005, "SYNTHETIC", ha="right", va="bottom", fontsize=8, color="0.45")
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
@@ -255,6 +256,7 @@ def _plot_sweep(path: Path, cases: list[dict], key: str, baseline_bw: float,
     ax.set_title(title)
     ax.grid(True, alpha=0.3)
     ax.legend()
+    fig.text(0.99, 0.005, "SYNTHETIC", ha="right", va="bottom", fontsize=8, color="0.45")
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
@@ -275,6 +277,7 @@ def _plot_modulation(path: Path, cases: list[dict]) -> None:
     ax.set_title("E06 — rotor modulation vs RPM")
     ax.grid(True, alpha=0.3)
     ax.legend()
+    fig.text(0.99, 0.005, "SYNTHETIC", ha="right", va="bottom", fontsize=8, color="0.45")
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
 
