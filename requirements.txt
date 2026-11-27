@@ -1,5 +1,5 @@
-# EchoEye final project — Phase 1 dependencies (Python 3.11, CPU only)
-# المرحلة 1 فقط — ممنوع إضافة Sionna/PX4/GNU Radio/OAI قبل Phase 2+
+# EchoEye final project — Phase 1–2 dependencies (Python 3.11, CPU only)
+# المرحلة 1–2 — ممنوع إضافة Sionna/PX4/GNU Radio/OAI قبل مساراتها الرسمية
 numpy>=1.26
 scipy>=1.12
 pandas>=2.2
@@ -10,4 +10,5 @@ pydantic>=2.6
 filterpy>=1.4.5
 streamlit>=1.32
 plotly>=5.20
+matplotlib>=3.8          # E06 figures + S7/S8 demo plots (Agg backend)
 pytest>=8.0
