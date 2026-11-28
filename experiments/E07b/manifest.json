@@ -1,0 +1,38 @@
+{
+  "experiment": "E07b",
+  "data_status": "MEASURED",
+  "gate_status": "PRE_GATE_OWNER_DECISION",
+  "official_signoff": false,
+  "domain_gap_note": "Domain gap: active monostatic FMCW radars at 24/94/207 GHz; EchoEye is a 3.75 GHz passive bistatic 5G-NR radar. Features are image-derived from the authors' published spectrograms — never claim 5G equivalence.",
+  "git_commit": "a4b786286cf70ba6e39b132df3b7146d1c71e5fa",
+  "environment": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "inputs": {
+    "config": "3191241969707d332437c3276e920a2ac957de9b2b64995a07d44b2d59af05ff",
+    "features": "09810232c8be6a6a7e36433ff82598aea56a498995ab71fc4e18f31e1930ed66",
+    "contract": "16ae9fd2dd3cdf59fc0f628befda4c8012a3f80213e5dd3ea8c67557f4d06d3e",
+    "labels_train": "b614e4ab07a3b9d5d7adcf2f8ef8fa5227589eb78dd046c654d51fb567c7acbd",
+    "labels_eval": "9f08049a2b9702ec41454e983ce98c905660f01ece61161f63645e84cc5e47be"
+  },
+  "outputs": {
+    "metrics": "0416c15e6ecc4dff0b9374db829365ed557026f2c7f3017e397c40ee1c323120",
+    "limitations": "5bfa383c84ee6022e1255061783f8a093b3a376a9086b321e64e3e39cd0aaa1d",
+    "model_card": "8f45a4bd083fe90270a5a6b534b28092c49ee33f56537c0b6d8591ce8f578d32",
+    "readme": "4e809117e406436f2c0d1e0f1369785bca6c581d2cbfa9d585d81931af5df2f5",
+    "figure_fig_class_distribution": "52f5db00573c73716585b5a6bd1212e7a5608c35ff64b513fa04d2af449ce4c3",
+    "figure_fig_confusion_grouped": "d328083ae6b9c003c256209b1af18dcf88473d1c3eaabd9e7d07d0d343c57575",
+    "figure_fig_confusion_official": "52b480ea073d10798d4eae6612a832c92c75eaaee5e67f73999409eac40d63f9",
+    "figure_fig_model_comparison": "df0f2e7a1568637ae2822dc40a58304016e2a5365050011e12e89aaaaabd3e5c",
+    "figure_fig_per_class_f1": "79699f17b684522f9af2ff9a9bc3994984152437a086aa1031bef1562ee2c95c",
+    "figure_fig_reliability": "3c67c15b1539d63f358ad569708e85310f2362795a42edbc5e6720c4e1abe840",
+    "predictions_predictions_grouped_four_rf_full": "eacef60f983ebd40d01dd23869ec5ecf05e5936d521199f915026c189a3b5684",
+    "predictions_predictions_official_four_rf_full": "672418e6bfab2a5a9a93f934de4a41bc86211c0354a4f5c3642819806fe04f4c"
+  }
+}

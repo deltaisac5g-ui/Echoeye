@@ -1,0 +1,37 @@
+# E07b — St Andrews / MathWorks external validation (S9 Phase 3, Tier 2)
+# MEASURED spectrogram images (three real FMCW bands), PRE-GATE.
+# Features are image-derived (jet inversion) — the authors' MATLAB chain is
+# read as documentation only, never executed.
+experiment: E07b
+title: "St Andrews / MathWorks external validation (drone/bird/clutter/noise)"
+data_status: MEASURED
+gate_status: PRE_GATE_OWNER_DECISION
+official_signoff: false
+seed: 42
+
+dataset:
+  name: "St Andrews / MathWorks Radar Drone Classification Project"
+  root: data/raw/st_andrews/extracted/drone_project
+  archive: data/raw/st_andrews/MathWorks-project-dataset.7z
+  archive_md5: "db33dc1a6acc51feecd5bae45b050496"
+  license: "CC BY 4.0"
+  citation: "Zhongliang Guo, Samiur Rahman, Duncan Robertson et al., MathWorks-St Andrews Radar Drone Classification Project, Zenodo 18553708 (CC BY 4.0)."
+
+processing:
+  calibrate_images: 40
+  window_interval_s: 0.25
+  window_overlap_s: 0.1
+
+models: [dummy, logreg, rf, svm]
+
+bootstrap:
+  n_resamples: 1000
+
+tuning:
+  svm_max_samples: 8000
+  rf_max_samples: 20000
+  logreg_max_samples: 30000
+
+paths:
+  processed: data/processed/st_andrews
+  output: experiments/E07b

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "source_dataset": "st_andrews_mathworks",
+  "radar_type": "fmcw_multiband_measured",
+  "data_status": "MEASURED",
+  "gate_status": "PRE_GATE_OWNER_DECISION",
+  "official_signoff": false,
+  "domain_gap_note": "Domain gap: St Andrews/MathWorks radars are active monostatic FMCW at 24/94/207 GHz (Blunderbuss/T220/Theseus); EchoEye is a passive bistatic 5G-NR radar at 3.75 GHz. Same micro-Doppler physics, different radar — never claim equivalence. Features here are image-derived from the authors' published spectrograms.",
+  "processing": {
+    "feature_basis": "authors published spectrogram images (512x512 jet PNG)",
+    "clim_db": [
+      -60.0,
+      -10.0
+    ],
+    "jet_calibration_images": 40,
+    "jet_lut_colors": 143,
+    "jet_match_mean_dist": 14.35,
+    "velocity_axis": "v = -f*lambda/2, +v_max at image top (their flipud)",
+    "feature_definitions": "same as E07/KTH (centroid/bandwidth/entropy on the time-averaged profile)"
+  },
+  "counts": {
+    "images": 4639,
+    "published_train": 4184,
+    "published_eval": 455,
+    "trials": 297,
+    "by_class": {
+      "clutter": 1183,
+      "drone": 1170,
+      "noise": 1158,
+      "bird": 1128
+    },
+    "by_band": {
+      "94GHz": 1978,
+      "24GHz": 1497,
+      "207GHz": 1164
+    }
+  },
+  "columns": {
+    "sample_id": "",
+    "source_dataset": "",
+    "radar_type": "",
+    "data_status": "",
+    "gate_status": "",
+    "official_signoff": "",
+    "image": "",
+    "band": "",
+    "fc_hz": "",
+    "fs_slow_hz": "",
+    "v_max_mps": "",
+    "trial": "",
+    "label": "",
+    "four_cls": "",
+    "binary": "",
+    "drone_model": "",
+    "split_published": "",
+    "jet_match_mean_dist": "",
+    "window_interval_s": "",
+    "window_overlap_s": "",
+    "feature_basis": "",
+    "domain_gap_note": "",
+    "doppler_centroid_mps": "",
+    "doppler_bandwidth_mps": "",
+    "doppler_entropy": "",
+    "peak_velocity_mps": "",
+    "peak_power_db": "",
+    "noise_floor_db": "",
+    "snr_db": "",
+    "spectral_flatness": ""
+  },
+  "hashes": {
+    "features_sha256": "e11578b3bc379e73f8d3ae485947c51dbaa22c24599c253d2308d6ba2037feb3",
+    "features_parquet_sha256": "09810232c8be6a6a7e36433ff82598aea56a498995ab71fc4e18f31e1930ed66",
+    "labels_train_sha256": "b614e4ab07a3b9d5d7adcf2f8ef8fa5227589eb78dd046c654d51fb567c7acbd",
+    "labels_eval_sha256": "9f08049a2b9702ec41454e983ce98c905660f01ece61161f63645e84cc5e47be"
+  }
+}
