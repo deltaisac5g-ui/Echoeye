@@ -157,8 +157,8 @@ def read_npy_header(path: str | Path) -> tuple[dict, int]:
         else:
             raise ValueError(f"unsupported .npy version {major}.{minor}")
         header = ast.literal_eval(f.read(header_len).decode("latin1"))
-    if header.get("fortran_order"):
-        raise ValueError("Fortran-ordered object arrays are not supported")
+    # The published KTH record is Fortran-ordered; numpy's pickle rebuilds
+    # either order correctly, so the header flag is reported, not rejected.
     return header, prefix + header_len
 
 
@@ -209,8 +209,8 @@ class KthSample:
 
 def _broadcast(value, n: int, name: str) -> np.ndarray:
     arr = np.asarray(value)
-    if arr.ndim == 0:
-        return np.full(n, arr.item())
+    if arr.ndim == 0 or arr.size == 1:
+        return np.full(n, arr.ravel()[0])
     arr = arr.ravel()
     if arr.size != n:
         raise ValueError(f"{name} has {arr.size} values for {n} segments")
@@ -222,8 +222,19 @@ def _parse_row(row: Sequence, row_index: int) -> tuple[str, np.ndarray, np.ndarr
         raise ValueError(f"row {row_index} has {len(row)} columns, expected 6")
 
     label = row[0]
+    # The published record stores the label as a one-element array (e.g.
+    # array(['D1'])); unwrap it before validation.
+    if isinstance(label, np.ndarray):
+        if label.size != 1:
+            raise ValueError(
+                f"row {row_index}: label must be a single string, got shape {label.shape}"
+            )
+        label = label.ravel()[0]
+    if isinstance(label, bytes):
+        label = label.decode("utf-8")
     if not isinstance(label, str):
         label = str(label)
+    label = label.strip()
     if label not in KTH_LABELS:
         raise ValueError(f"row {row_index}: unknown KTH label {label!r}")
 
@@ -255,9 +266,16 @@ def _parse_row(row: Sequence, row_index: int) -> tuple[str, np.ndarray, np.ndarr
     return label, segments, range_m, time_s, split_codes, edges != 0
 
 
-def load_kth(path: str | Path) -> np.ndarray:
-    """Load and validate the top-level cell matrix (rows x 6)."""
-    arr = restricted_load_object_npy(path)
+def load_kth(
+    path: str | Path,
+    globals_log: list[tuple[str, str]] | None = None,
+) -> np.ndarray:
+    """Load and validate the top-level cell matrix (rows x 6).
+
+    ``globals_log`` (optional) receives every pickle global the file asked
+    for, so the audit can prove only numpy's reconstruction API was needed.
+    """
+    arr = restricted_load_object_npy(path, globals_log)
     if arr.ndim != 2 or arr.shape[1] != 6 or arr.shape[0] == 0:
         raise ValueError(f"expected a non-empty Nx6 cell matrix, got {arr.shape}")
     for row_index, row in enumerate(arr):
@@ -272,6 +290,11 @@ def _as_cell_matrix(source: str | Path | np.ndarray) -> np.ndarray:
     if arr.ndim != 2 or arr.shape[1] != 6 or arr.shape[0] == 0:
         raise ValueError(f"expected a non-empty Nx6 cell matrix, got {arr.shape}")
     return arr
+
+
+def as_cell_matrix(source: str | Path | np.ndarray) -> np.ndarray:
+    """Public wrapper around the validated cell-matrix loader."""
+    return _as_cell_matrix(source)
 
 
 def iter_samples(
