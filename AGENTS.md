@@ -22,6 +22,7 @@ python -m pytest tests/ -v           # كل الاختبارات خضرا = شر
 
 - Sionna / PX4 / GNU Radio / OpenAirInterface ممنوعة قبل Phase 2+ (ولو نزلت كل واحدة في venv منفصل).
 - **S9 Phase 2 (Track C):** الـrotor الفيزيائي مدمج في `channel/synthesis.py` لكنه **OFF افتراضيًا**؛ تجربة E06 فقط تفعّله وتكتب `iq_rotor.h5` + مستويات S5 في `data/processed/rotor/`. ممنوع تغيير `iq.h5` أو `features.parquet` الأصليين أو خلط SYNTHETIC/MEASURED.
+- **S9 Phase 3 (KTH/E07):** MEASURED + **PRE-GATE** (`official_e07_signoff=false` لحد S10). الـraw في `data/raw/KTH_77GHz_FMCW/` (1.5GB، مش في git) والـfeatures/audit في `data/processed/kth/` والـE07 في `experiments/E07/`. ممنوع خلطها مع الـsynthetic أو ادعاء 5G equivalence. `scikit-learn` هي الاعتمادية الجديدة الوحيدة.
 - مكتبة `echoeye` src-layout: الاستيراد عبر `tests/conftest.py` أو `sys.path.insert(0,'src')` — غير مثبتة كـpackage.
 
 ## القواعد الحاكمة (مقفولة باختبارات — لا تكسرها)
@@ -38,7 +39,7 @@ python -m pytest tests/ -v           # كل الاختبارات خضرا = شر
 
 ## معايير القبول
 
-- أي مرحلة مش "خلصت" غير لما اختباراتها تمر + الاختبارات القديمة فضلت خضرا (العدد الحالي: **292** — S1:16 + S2:27 + S3:21 + S4:79 + S5:20 + S6:34 + S7:24 + S8:9 + S9:16 + KTH:15 + Rotor:23 + Integration:8).
+- أي مرحلة مش "خلصت" غير لما اختباراتها تمر + الاختبارات القديمة فضلت خضرا (العدد الحالي: **330** — S1:16 + S2:27 + S3:21 + S4:79 + S5:20 + S6:34 + S7:24 + S8:9 + S9:16 + KTH:15 + Rotor:23 + Integration:8 + KTH audit:10 + KTH features:10 + KTH classify:18).
 - قبل أي تسليم: `pytest tests/ -v` أخضر بالكامل من checkout نظيف (معيار خروج Phase 0).
 
 10. **أرقام `configs/scene.yaml` هي المرجع المعتمد نهائياً** (قرار الفريق 2026-11-14): لو خالفت قيمة في PLAN_COMPLETE — scene.yaml هو اللي ينتصر، والانحراف موثق داخل كود المرحلة نفسها. ممنوع أي مرحلة تبني على أرقام من PLAN مباشرة — كله من `load_scene()`.

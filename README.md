@@ -13,10 +13,10 @@
 ```bash
 py -3.11 -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
-python -m pytest tests/ -v        # اختبارات القبول — كلها خضرا = المشروع سليم (292 حاليًا)
+python -m pytest tests/ -v        # اختبارات القبول — كلها خضرا = المشروع سليم (330 حاليًا)
 ```
 
-## الحالة الحالية (Phase 0 → 2)
+## الحالة الحالية (Phase 0 → 3)
 
 | الدور | الملف | الحالة |
 |---|---|---|
@@ -30,7 +30,8 @@ python -m pytest tests/ -v        # اختبارات القبول — كلها �
 | S8 CFAR | `src/echoeye/detection/` + `tools/demo_s8_cfar.py` + `tools/run_s8_iq.py` | ✅ CA/OS-CFAR + Pd/Pfa مقاسة + Monte-Carlo — **9 اختبار** |
 | S9 Phase 1 Micro-Doppler | `src/echoeye/microdoppler/stft.py` + `features.py` + `data/processed/features.parquet` | ✅ STFT + centroid/bandwidth/entropy + AI evidence contract + domain gap — **16 اختبار** |
 | **S9 Phase 2 Rotor (E06)** | `src/echoeye/microdoppler/rotor.py` + `channel/synthesis.py` + `tools/run_e06_rotor.py` + `experiments/E06/` | ✅ **نموذج مراوح فيزيائي مدمج** في صدى S4 (افتراضيًا OFF) + `iq_rotor.h5` + S5 L1–L3 في `data/processed/rotor/` + E06 موسعة: **BW 207.63 vs 134.87 Hz (1.54×)** · **f_BPF مقاس 199.4 vs 200 theoretical** · RPM/pitch/radius sweeps · aliasing موثق — **23 + 8 اختبار** |
-| **الإجمالي: 292 اختبار قبول خضرا** | **⚠️ تشغيل:** `iq.h5` (~329MB) مش شامل في الـZIP — ولّده بـ`run_all.bat` أو `python src/echoeye/channel/synthesis.py const_v` ثم `python src/echoeye/realism/pipeline.py` | |
+| **S9 Phase 3 KTH/E07 (MEASURED, PRE-GATE)** | `src/echoeye/datasets/kth_audit.py` + `microdoppler/kth_features.py` + `kth_classify.py` + `tools/run_e07_kth.py` + `experiments/E07/` + `data/processed/kth/` | ✅ KTH **130 صف / 75,868 سيجمنت** · audit كامل + **split leakage 130/130** · **official macro-F1 0.950 / grouped-by-row 0.908** · ECE 0.012/0.006 · تقرير Phase 3 كامل — **38 اختبار** |
+| **الإجمالي: 330 اختبار قبول خضرا** | **⚠️ تشغيل:** `iq.h5` (~329MB) مش شامل في الـZIP — ولّده بـ`run_all.bat` أو `python src/echoeye/channel/synthesis.py const_v` ثم `python src/echoeye/realism/pipeline.py` · **KTH raw (1.5GB) مش في git** — نزّله بـ`python tools/download_kth.py` | |
 | S10 Tracking/Dashboard · S11 Trust | — | 🔜 |
 
 ## S9 Phase 2 — Rotor Model (E06)
@@ -56,6 +57,39 @@ python tools/run_e06_rotor.py --config experiments/E06/config.yaml --skip-main
 | v_tip / f_μD,max | 75.4 m/s / **1886 Hz** | — | Nyquist ±500 Hz → aliasing |
 
 **القيود الموثقة:** aliasing عند `fs_slow=1000 Hz` · RCS ثابت مقسوم على الشفرات + body منفصل · الضوضاء محسوبة من body فقط لعدالة الـablation · sweeps على L0 (2s) والـmain على L2 (10s) · single-target `const_v` فقط.
+
+
+## S9 Phase 3 — KTH / E07 (MEASURED, PRE-GATE)
+
+```bash
+# 1) raw KTH (1.5GB, مش في git) + MD5 verification
+python tools/download_kth.py --dest data/raw/KTH_77GHz_FMCW
+
+# 2) audit + features + E07 (كامل)
+python tools/run_e07_kth.py --config experiments/E07/config.yaml --stage all
+
+# 3) per-class CIs + تقرير Phase 3
+python tools/analyze_e07_predictions.py
+python tools/build_e07_report.py
+```
+
+**الفكرة:** KTH Drone/Bird/Human — 77 GHz FMCW · 130 صف · 75,868 سيجمنت. S9 يستخرج
+centre-cell Doppler features (centroid/bandwidth/entropy + peak/noise/SNR/flatness) ويشغّل
+E07 بكلاسيكال baselines (dummy/logreg/RF/SVM) مع calibration وcluster-bootstrap CIs.
+
+> **أهم اكتشاف:** كل الـ130 صف بيوزّعوا segments على أكتر من official split — الـofficial split
+> segment-level وليس recording-level. لذلك الرقم الرسمي متفائل، والـgrouped-by-row هو رقم
+> الـgeneralisation اللي يتقال.
+
+| التقييم (RF, full) | Macro-F1 | 95% CI | ECE |
+|---|---:|---|---:|
+| Official (segment-level) | 0.950 | 0.922–0.966 | 0.012 |
+| **Grouped-by-row (leakage-controlled)** | **0.908** | 0.774–0.977 | 0.006 |
+| Binary drone vs bird (official) | 0.951 | 0.912–0.973 | — |
+
+**القيود:** 77 GHz FMCW monostatic ≠ 3.75 GHz passive bistatic 5G-NR (domain gap في كل صف) ·
+PRE-GATE (`official_e07_signoff=false` لحد S10) · human 11 rows فقط · cadence ~10Hz غير منتظم ·
+مفيش CNN/PyTorch في Phase 3 · التقرير: [`docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf`](docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf).
 
 
 ## هيكل المجلدات

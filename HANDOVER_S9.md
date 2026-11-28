@@ -6,6 +6,8 @@
 > ملاحظة أمانة: هذا الملف أُنشئ لإكمال توثيق التسليم (كان النقص الوحيد في المراجعة النهائية) — المحتوى مأخوذ من الكود والاختبارات المتحقق منها بالأرقام، وباعتماد صاحبة دور S1.
 >
 > **تحديث Phase 2 (2026-11-27):** تم تسليم **نموذج المراوح الفيزيائي (Track C)** + E06 موسعة + 292 اختبار. التفاصيل الكاملة في **القسم 7** أدناه.
+>
+> **تحديث Phase 3 (2026-11-28):** تم تسليم **KTH / E07 (MEASURED, PRE-GATE)** — 330 اختبار. التفاصيل الكاملة في **القسم 8** أدناه.
 
 ---
 
@@ -31,6 +33,7 @@ python -m pytest tests/ -q        # Phase 1: المتوقع 237 passed (Phase 2:
 ```
 **النتيجة الفعلية (Phase 1): 237 passed** (10 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 13 S9) — من checkout نظيف بعد التوليد.
 **Phase 2:** 292 passed (نفس الـ237 + 15 KTH + 23 Rotor + 8 Integration + 6 S1 + 3 S9).
+**Phase 3:** 330 passed (292 + 10 KTH audit + 10 KTH features + 18 KTH classify).
 **عرض حي:** `python tools/demo_s9_microdoppler.py` → يطبع *"S9 ready — ablation green, AI contract written, domain gap shipped"* ويكتب `experiments/E06/`.
 
 ## 3) الأرقام المتفق عليها (الريفرنس: scene.yaml — متلمسش)
@@ -157,7 +160,7 @@ python -m pytest tests/ -q          # 292 passed
 - **RCS:** `rcs_sqm` ثابت (0.05 m²) ومقسوم على الشفرات، والـbody محتفظ بالـRCS الكامل — مش ميزانية RCS معايرة.
 - **النموذج:** point scatterers عند طرف الشفرة؛ مفيش blade flex / aeroelasticity / body shadowing.
 - **النطاق:** مفيش Sionna/PX4/KTH/measured data — كله SYNTHETIC.
-- **Domain gap:** KTH (77 GHz FMCW) لسه Phase 3 / E07، وممنوع التدريب قبل بوابة Simulation.
+- **Domain gap:** KTH (77 GHz FMCW) لسه Phase 3 / E07؛ التدريب الرسمي بعد بوابة Simulation. baseline PRE-GATE موثق في §8.
 
 ### 7.8 الاختبارات (292)
 
@@ -170,3 +173,96 @@ python -m pytest tests/ -q          # 292 passed
 - **Phase 2 tracks أخرى:** Sionna RT (S4+S5) وPX4 (S2) — مسارات مستقلة، مش جزء من Track C.
 
 **توقيع:** S9 Phase 2 مسلَّم — 292/292 · E06 كاملة · كل مخرج SYNTHETIC · domain gap في كل صف.
+
+---
+
+## 8) تحديث Phase 3 — KTH / E07 (MEASURED, PRE-GATE)
+
+**التاريخ:** 2026-11-28 · **الفرع:** `phase3/s9-kth` · **الحالة:** ✅ دور S9 في Phase 3 مكتمل (PRE-GATE) — **330/330 اختبار**
+
+### 8.1 اللي اتسلّم
+
+| الملف | بيعمل إيه |
+|---|---|
+| `src/echoeye/datasets/kth_audit.py` | audit كامل: counts/labels/splits/edge/range/time + **split-leakage detection** |
+| `src/echoeye/microdoppler/kth_features.py` | Doppler features (centre + max-power) + spectra memmap + AI evidence contract |
+| `src/echoeye/microdoppler/kth_classify.py` | splits/models/calibration/cluster-bootstrap CIs/ablations + guards |
+| `tools/download_kth.py` | تحميل resumable + MD5 verification |
+| `tools/run_e07_kth.py` | مراحل `audit / features / train / report` |
+| `tools/analyze_e07_predictions.py` | per-class cluster-bootstrap CIs من الـpredictions |
+| `tools/build_e07_report.py` | يبني تقرير Phase 3 من `metrics.json` (MD) |
+| `experiments/E07/` | config + metrics + 10 figures + limitations + model_card + manifest + predictions |
+| `data/processed/kth/` | audit + manifest + kth_features.parquet (75,868×43) + spectra memmap + contract |
+| `tests/test_s9_kth_audit.py` · `test_s9_kth_features.py` · `test_s9_kth_classify.py` | **38 اختبار جديد** |
+| `docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf/.docx` | تقرير Phase 3 كامل (15 صفحة PDF) + المصدر MD والـfigures |
+
+### 8.2 الداتا والأمان
+
+- **KTH Drone/Bird/Human** — Zenodo 5896641 · **1,555,196,683 bytes** · MD5 `01d66ba7b1ccc04477a9e69b2813f251` (متطابق).
+- الملف `.npy` object array/pickle → لودر whitelist-restricted فقط. الـglobals اللي اتحلت: `numpy.core.multiarray._reconstruct`, `numpy.dtype`, `numpy.ndarray` — مفيش أي كود تالت اتنفذ.
+- **130 صف · 75,868 سيجمنت** · drone 58,768 · bird 7,792 · human 6,028 · CR 3,280 (مستبعد) · edge 67.
+- fs_slow = 17,066.667 Hz · Δf = 66.667 Hz · cadence median 0.1 s (غير منتظم؛ p95 0.103 s، max gap 43.397 s).
+
+### 8.3 أهم اكتشاف: split leakage
+
+> **كل الـ130 صف بيوزّعوا segments على أكتر من split.** الـofficial split (column 5) segment-level، مش recording-level. ده يخلي رقم الـofficial متفائل.
+
+- Official split: train 57,868 / val 9,000 / test 9,000 سيجمنت — بس كل صف موجود في أكتر من split.
+- Grouped-by-row: 60/20/20 بالـrow، stratified by class، seed 42 → 67/22/22 صف.
+- **القاعدة:** الـgrouped-by-row هو رقم الـgeneralisation اللي يتقال؛ الـofficial يتقرير كمرجع متفائل فقط.
+
+### 8.4 الأرقام (RF, full features)
+
+| التقييم | Macro-F1 | 95% CI | Measurement-level F1 | ECE |
+|---|---:|---|---:|---:|
+| Official segment-level | **0.950** | 0.922–0.966 | 0.929 | 0.012 |
+| **Grouped-by-row (leakage-controlled)** | **0.908** | 0.774–0.977 | 0.967 | 0.006 |
+| Binary drone vs bird (official) | **0.951** | 0.912–0.973 | 0.920 | — |
+| Binary drone vs bird (grouped) | 0.886 | 0.721–0.987 | 0.950 | — |
+
+- **SVM** official 0.952 [0.918, 0.973] · grouped 0.906 [0.725, 0.975] — الـCIs متداخلة؛ RF هو الـheadline للـcalibration/interpretability.
+- **Per-class grouped:** drone 0.972 [0.932, 0.996] · bird 0.793 [0.470, 0.970] · human 0.958 [0.751, 0.973].
+- **Ablations:** canonical3 0.813 · full 0.950 · maxpower3 0.814 · full+maxpower 0.950 · full+edge 0.951.
+- **Calibration:** official ECE 0.012 · grouped ECE 0.006 · Brier 0.046/0.072 · log loss 0.084/0.165.
+
+### 8.5 عقد الـAI
+
+- `data/processed/kth/kth_features.parquet` — **75,868 × 43**: sample_id · label/target_class · split/edge · range/time · `center_*` + `maxpower_*` features · units · `data_status=MEASURED` · `gate_status=PRE_GATE_OWNER_DECISION` · `official_e07_signoff=false` · `domain_gap_note`.
+- `data/processed/kth/spectra/spectra_center.npy` (75MB, memmap) + `spectra_index.parquet`.
+- `experiments/E07/predictions_*.parquet` — held-out predictions للـheadline models.
+- أي model card بعد كده لازم يحمل MEASURED + PRE-GATE + KTH citation + domain gap.
+
+### 8.6 قرارات مقفولة
+
+1. **Grouped-by-row هو رقم الـgeneralisation** — الـofficial مرجع متفائل بسبب segment-level leakage.
+2. **Centre cell (index 2)** أساسي؛ max-power cell sensitivity فقط.
+3. **CR مستبعد** من الـ3-class؛ **edge=1 مستبعد** من التقييم الأساسي ومُدرج في ablation.
+4. **Classical baselines فقط** (dummy/logreg/RF/SVM) — مفيش CNN/PyTorch في Phase 3.
+5. **PRE-GATE:** `official_e07_signoff=false` لحد ما S10 يقفل البوابة؛ ممنوع ادعاء إن الـofficial E07 اتعمل.
+6. **MEASURED منفصل تمامًا** عن SYNTHETIC — مفيش لمس لـ`features.parquet` أو E06.
+7. **scikit-learn** هو الاعتمادية الجديدة الوحيدة (مضافة في `requirements.txt`).
+
+### 8.7 إعادة التوليد
+
+```bash
+python tools/download_kth.py --dest data/raw/KTH_77GHz_FMCW
+python tools/run_e07_kth.py --config experiments/E07/config.yaml --stage audit
+python tools/run_e07_kth.py --config experiments/E07/config.yaml --stage features
+python tools/run_e07_kth.py --config experiments/E07/config.yaml --stage train
+python tools/analyze_e07_predictions.py
+python tools/build_e07_report.py
+python -m pytest tests/ -q          # 330 passed
+```
+
+### 8.8 الاختبارات (330)
+
+`16 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 16 S9 + 15 KTH + 23 Rotor + 8 Integration + 10 KTH audit + 10 KTH features + 18 KTH classify = 330`
+
+### 8.9 الجاي
+
+- **S10** يقفل بوابة Simulation → `official_e07_signoff=true` وإعادة تشغيل E07 الرسمي.
+- **Tier 2:** St Andrews / MathWorks subset (5.7GB + 104MB codes) كتحقق خارجي — بعد KTH فقط.
+- **AI track:** CNN على نفس الـspectra/contract مع الحفاظ على grouped split.
+- **GitHub:** الـcommits جاهزة؛ الـpush محتاج remote URL.
+
+**توقيع:** S9 Phase 3 مسلَّم (PRE-GATE) — 330/330 · KTH 75,868 سيجمنت · official 0.950 / grouped 0.908 · leakage موثق · domain gap في كل صف.

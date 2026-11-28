@@ -3,11 +3,11 @@
 إزاي تستخدم الدليل: ده المرجع اليومي للشغل جوه `final project/`. قبل أي مرحلة جديدة اقرأ
 قسمها هنا. المرجع التفصيلي: `PLAN_COMPLETE.md` (ملف الخطة الكاملة — بيتوزع من قايدة الفريق بشكل منفصل).
 
-> **الحالة الحالية (2026-11-27):** S1–S9 + **S9 Phase 2 (Rotor Model)** مقفولة — **292 اختبار قبول خضرا**
-> (16 S1 + 27 S2 + 21 S3 + 79 S4 + 20 S5 + 34 S6 + 24 S7 + 9 S8 + 16 S9 + 15 KTH + 23 Rotor + 8 Integration).
-> الجاي: S10 (Tracking/Dashboard) ثم S11 (Trust). Phase 2 S9 = نموذج المراوح الفيزيائي (E06) — مفيش Sionna/PX4/KTH training.
+> **الحالة الحالية (2026-11-28):** S1–S9 + **S9 Phase 2 (Rotor)** + **S9 Phase 3 (KTH/E07)** مقفولة — **330 اختبار قبول خضرا**
+> (292 + 10 KTH audit + 10 KTH features + 18 KTH classify).
+> الجاي: S10 (Tracking/Dashboard) ثم S11 (Trust). Phase 3 S9 = KTH 77 GHz FMCW (MEASURED, PRE-GATE) — مفيش CNN/PyTorch.
 > ⚠️ قبل أول pytest: `data/processed/iq.h5` (~329MB) مش شامل في الـZIP — انسخه من حزمة S4
-> أو ولّده من `synthesis.py` (موثق في `HANDOVER_S5.md`).
+> أو ولّده من `synthesis.py` (موثق في `HANDOVER_S5.md`). KTH raw (1.5GB) مش في git — نزّله بـ`tools/download_kth.py`.
 
 ---
 
@@ -56,8 +56,9 @@ configs/scene.yaml → data/processed/trajectory.parquet → data/processed/iq.h
    — واختبار آلي هيرفض أي كود يستخدم صيغة المونوستاتيك.
 2. **الترقيم العلمي في YAML بإشارة:** اكتب `3.75e+09` — أما `3.75e9` بيتقرأ **نصًا**
    والـS1 بيرفضه برسالة واضحة (مقفول باختبار).
-3. **الفيزياء قبل الـAI:** ممنوع تدريب أي موديل أو لمس KTH قبل ما كل اختبارات
-   الفيزياء تبقى خضرا وبوابة الدكتور تتخطى.
+3. **الفيزياء قبل الـAI:** ممنوع التدريب الرسمي على KTH قبل ما كل اختبارات
+   الفيزياء تبقى خضرا وبوابة الدكتور تتخطى. أي تشغيل قبل البوابة يتوسم
+   **PRE-GATE** و`official_e07_signoff=false` — زي Phase 3 baseline الحالي.
 4. **SYNTHETIC vs MEASURED:** كل شاشة وكل نتيجة عليها لافتة مصدر — للأبد.
 5. **كل رقم له وحدة + إطار إحداثي + زمن + مصدر.** ممنوع دمج مقاييس من مصادر مختلفة
    في "دقة" واحدة.
@@ -80,6 +81,7 @@ configs/scene.yaml → data/processed/trajectory.parquet → data/processed/iq.h
 | S6–S8 DSP | مزامنة/Ĥ → خريطة RD → CFAR | NMSE + Pfa مقاسة بتجارب ≥1000 |
 | S9 Micro-Doppler | STFT + بصمة مروحة (f_BPF, f_μD,max) | ablation بمروح/بدون |
 | **S9 Phase 2 Rotor** | **scatterers فيزيائية لكل شفرة فوق صدى S4 + E06 موسعة** | **rotor vs no-rotor + RPM/pitch/radius + f_BPF مقاس** |
+| **S9 Phase 3 KTH/E07** | **KTH 77 GHz FMCW: audit + features + baselines + calibration + leakage-controlled split** | **official 0.950 / grouped 0.908 + ECE + per-class CIs** |
 | S10 Tracking | EKF + gating + NIS + Dashboard | مسار ثابت مع 30% فقد |
 | S11 Trust | سياسة الثقة + 12 اختبار سلبي | كل هجوم يُرفض بسبب موثق |
 
