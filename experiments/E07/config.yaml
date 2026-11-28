@@ -1,0 +1,43 @@
+# E07 — KTH 77 GHz FMCW held-out micro-Doppler classification (S9 Phase 3)
+# MEASURED data, PRE-GATE. The official project-wide E07 sign-off stays false
+# until S10 closes the simulation gate; this is the S9 owner's Phase 3 baseline.
+experiment: E07
+title: "KTH drone/bird/human held-out micro-Doppler classification"
+data_status: MEASURED
+gate_status: PRE_GATE_OWNER_DECISION
+official_e07_signoff: false
+seed: 42
+
+dataset:
+  name: "KTH Drone/Bird/Human (77 GHz FMCW)"
+  raw_path: data/raw/KTH_77GHz_FMCW/data_SAAB_SIRS_77GHz_FMCW.npy
+  expected_md5: "01d66ba7b1ccc04477a9e69b2813f251"
+  expected_rows: 130
+  expected_segments: 75868
+  license: "CC BY 4.0"
+  citation: "A. Karlsson, 'Radar measurements on drones, birds and humans with a 77GHz FMCW sensor', Zenodo v2.0, 2021, DOI 10.5281/zenodo.5896641; 2022 IEEE Radar Conference."
+
+processing:
+  window: hann
+  nperseg: 256
+  center_range_cell: 2
+
+models: [dummy, logreg, rf, svm]
+feature_sets: [canonical3, full]
+
+bootstrap:
+  n_resamples: 1000
+  confidence: 0.95
+
+tuning:
+  svm_max_samples: 8000
+  rf_max_samples: 20000
+  logreg_max_samples: 30000
+
+split:
+  primary: official
+  sensitivity: grouped_by_row
+
+paths:
+  processed: data/processed/kth
+  output: experiments/E07

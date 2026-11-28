@@ -1,0 +1,126 @@
+{
+  "data_status": "MEASURED",
+  "gate_status": "PRE_GATE_OWNER_DECISION",
+  "official_e07_signoff": false,
+  "domain_gap_note": "Domain gap: KTH is a 77 GHz FMCW monostatic radar; EchoEye is a 3.75 GHz passive bistatic 5G-NR radar. Same physics, different radar — never claim equivalence.",
+  "ci": {
+    "official_three_rf_full": {
+      "drone": {
+        "point": 0.981448,
+        "mean": 0.981194,
+        "ci_low": 0.970655,
+        "ci_high": 0.98952,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 5999
+      },
+      "bird": {
+        "point": 0.909924,
+        "mean": 0.90527,
+        "ci_low": 0.834344,
+        "ci_high": 0.949702,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 997
+      },
+      "human": {
+        "point": 0.959549,
+        "mean": 0.958065,
+        "ci_low": 0.939548,
+        "ci_high": 0.970288,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 1000
+      }
+    },
+    "grouped_three_rf_full": {
+      "drone": {
+        "point": 0.971862,
+        "mean": 0.971094,
+        "ci_low": 0.932021,
+        "ci_high": 0.995783,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 9738
+      },
+      "bird": {
+        "point": 0.793199,
+        "mean": 0.79316,
+        "ci_low": 0.470226,
+        "ci_high": 0.970459,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 1137
+      },
+      "human": {
+        "point": 0.95841,
+        "mean": 0.93137,
+        "ci_low": 0.750911,
+        "ci_high": 0.972888,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 893,
+        "support": 1085
+      }
+    },
+    "official_binary_rf_full": {
+      "drone": {
+        "point": 0.986217,
+        "mean": 0.985934,
+        "ci_low": 0.976286,
+        "ci_high": 0.993216,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 5999
+      },
+      "bird": {
+        "point": 0.914784,
+        "mean": 0.910249,
+        "ci_low": 0.838094,
+        "ci_high": 0.956452,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 997
+      }
+    },
+    "grouped_three_svm_full": {
+      "drone": {
+        "point": 0.973564,
+        "mean": 0.973953,
+        "ci_low": 0.944023,
+        "ci_high": 0.993652,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 9738
+      },
+      "bird": {
+        "point": 0.810458,
+        "mean": 0.806347,
+        "ci_low": 0.518516,
+        "ci_high": 0.964595,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 1000,
+        "support": 1137
+      },
+      "human": {
+        "point": 0.934555,
+        "mean": 0.86794,
+        "ci_low": 0.496763,
+        "ci_high": 0.982707,
+        "confidence": 0.95,
+        "n_resamples": 1000,
+        "n_valid": 893,
+        "support": 1085
+      }
+    }
+  }
+}

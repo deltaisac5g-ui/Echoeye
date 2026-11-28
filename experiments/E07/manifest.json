@@ -1,0 +1,48 @@
+{
+  "experiment": "E07",
+  "data_status": "MEASURED",
+  "gate_status": "PRE_GATE_OWNER_DECISION",
+  "official_e07_signoff": false,
+  "domain_gap_note": "Domain gap: KTH is a 77 GHz FMCW monostatic radar with a mechanically scanned antenna; EchoEye is a 3.75 GHz passive bistatic 5G-NR radar. Same micro-Doppler physics, different radar — never claim equivalence.",
+  "git_commit": "b5d13735d9dc3f1964c4f54eca077cc337dc5972",
+  "environment": {
+    "python": "3.11.9",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "pandas": "3.1.1",
+    "scikit_learn": "1.9.1",
+    "matplotlib": "3.11.2",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "inputs": {
+    "config": "2fa3f9de4d8e23f1f6d1b5010a4ede22f9fdf77acc7ec70910fecb46ade9204f",
+    "raw": "e3caa44ae92a56561d05ab51426a71c05f5d7eebf153fc7480fb3409c18f528d",
+    "audit": "67acc3dc76a3e4a04e7d4fe295e34f4eb51255d1ae671d96c05e9639437b16ae",
+    "manifest": "cc4b3b78eda0b72141a30245840287d023fc131f9f0fd571e9800ecb5dc6e247",
+    "features": "3816d3b2e0e6181da794775b440189d711dca7110a1231c58c6798c2dc77fbac",
+    "spectra_index": "7491a89e93b589151a96ae4274e1b1f1978c81d9df583c5a85c5e55822375d63",
+    "spectra": "8843536cf036782376a2b74e9bdd09f67b7bc67aa23ff137b609d28356620b10"
+  },
+  "outputs": {
+    "metrics": "869fd99a7b551a10b846f89655ac3c63993b2d08c92983e528cf1e6e56a2d4dd",
+    "limitations": "fc7fe2699194840959e2f1ce7d13db6871559b40179c7709c51f379b6418c6b3",
+    "model_card": "a6921392daa0c7fb5161247fbbeee10fa86759ad307d0260a5f996d1aeb6b4d7",
+    "readme": "e1542068126f5c3b704d91b42c6ae5e068240e52e95270490583c93ea0a86a43",
+    "figure_fig_ablation": "15787653e4520bb085d875a6a8eaf1a6219fbee9c0af1756272286b91110e93c",
+    "figure_fig_class_distribution": "c5ae9eb98f67232323734cc088c2469f739736a8a08e1b3c9809ff2f05835aef",
+    "figure_fig_confusion_grouped": "4e675e6fa63a0aeeb9a20c4c2a588a0ed4573e7622254b4dca8461e1e586bedb",
+    "figure_fig_confusion_official": "96e996dc51cce50c7f7d53e91814ed2c73d3e32bc83007a71a126a6eda75c911",
+    "figure_fig_example_segment_sequence": "4d35f88985355b25d9feaaa1f60c22ad6ba81b8dde622a30cd59cc826c90e720",
+    "figure_fig_example_spectra": "663125cf0d960432a6abe65abdc81c92989ed6ec90f325d9e8b998ec76d91f50",
+    "figure_fig_feature_distributions": "64caed0aa50f9316ee63c50bfb4399b22534f2fb9a754e7979791d7a4fc0d99e",
+    "figure_fig_model_comparison": "855401d5d3cf5f5e76148a6fe14411dc402797b9ed0cb680a353d4e1fbd16568",
+    "figure_fig_per_class_f1": "739ef28edfd347482f5429c1627abc415969211e8de025438e98e1a731125bfe",
+    "figure_fig_reliability": "4bd76cb49b3214e8dbfc50732fdeb218f5a7c6a25f1fcee046dd3873c85556a0",
+    "predictions_predictions_grouped_three_rf_full": "5354558516b9526f3f64847eb9c9b333e94fd176a90413a741754169c3daabd0",
+    "predictions_predictions_grouped_three_svm_full": "a7fcb7983ec010438b6651c290303cf026b08ce2fff27a6b5a842587d27cf888",
+    "predictions_predictions_official_binary_rf_full": "bac9c189844f3cdb47648b65617dd5ce1c0a552b784b9c0c5e6057ab3dbfc2d8",
+    "predictions_predictions_official_three_rf_full": "2fb21b3f98815f484d1b4eee469927c19fa094c74c766596d8e395e40c1872f1",
+    "per_class_ci.json": "474dc625f2e6dab55c0b4e10708f23cd760f33ab8bb09409c483ece7e8b69fcd",
+    "grouped_three_svm_full.json": "bb63728219f8ac3a9844406112de8e827505c9fb240952b0288f58331236ebfc"
+  }
+}
