@@ -266,3 +266,54 @@ python -m pytest tests/ -q          # 330 passed
 - **GitHub:** الـcommits جاهزة؛ الـpush محتاج remote URL.
 
 **توقيع:** S9 Phase 3 مسلَّم (PRE-GATE) — 330/330 · KTH 75,868 سيجمنت · official 0.950 / grouped 0.908 · leakage موثق · domain gap في كل صف.
+
+---
+
+## 9) تحديث Tier 2 — St Andrews / MathWorks (E07b, MEASURED, PRE-GATE)
+
+**التاريخ:** 2026-11-28 · **الفرع:** `phase3/s9-st-andrews` · **الحالة:** ✅ external validation مكتمل (PRE-GATE)
+
+### 9.1 اللي ده إيه
+
+تحقق خارجي من مفهوم الـS9 (3 features micro-Doppler) على **برنامج رادار تاني خالص**: St Andrews /
+MathWorks — 3 نطاقات FMCW حقيقية (**24 / 94 / 207 GHz** — Blunderbuss/T220/Theseus) بمهمة
+**drone/bird/clutter/noise**. والتريك: الـsubset المنشور (Zenodo 18553708، 5.7GB، CC BY 4.0) هو
+**صور spectrograms معالجة** (51,032 صورة 512×512 jet) + label CSVs — مش raw IQ. فالـfeatures بتاعنا
+بقت **image-derived**: عكس الـjet colormap بمصفوفة تجريبية → dB matrix → متوسط زمني → بروفايل سرعة →
+نفس الـ3 features. كود MATLAB بتاعهم اتقري كتوثيق و**ما اتنفذش**.
+
+### 9.2 الأرقام (RF, four-class, image-derived)
+
+| التقييم | Macro-F1 | 95% CI | Meas.-level | ECE |
+|---|---:|---|---:|---:|
+| **Official split بتاعهم** (trial-disjoint: 273/24 تسجيل، صفر تسريب — متحقق آليًا) | **0.844** | 0.672–0.981 | 0.815 | 0.070 |
+| **Grouped-by-trial re-split** (60/20/20 على 297 تسجيل) | **0.684** | 0.528–0.898 | 0.809 | 0.131 |
+| Binary drone-vs-rest (RF): official 0.914 [0.802–0.985] · grouped 0.891 [0.822–0.941] | | | | |
+
+- Baselines official: dummy 0.102 · logreg 0.654 · SVM 0.829 · RF **0.844**.
+- Per-class official: drone 0.766 · bird **0.951** · clutter 0.659 · noise **1.000**.
+- موديلاتهم العميقة (CNN على نفس الصور) منشورة بـ~91–99% — الـfeatures الكلاسيكية بتاعنا هي
+  **المرجع الأدنى الصادق** للتحقق الخارجي، مش منافسة leaderboard.
+
+### 9.3 اللي اتسلّم
+
+| الملف | بيعمل إيه |
+|---|---|
+| `src/echoeye/datasets/standrews.py` | LUT تجريبي من الصور نفسها → عكس jet → dB → features + grouped split بالتسجيل + contract |
+| `tests/test_s9_st_andrews.py` | 10 اختبارات (منها إثبات صحة عكس الـjet ومنع قصور الـtrials) |
+| `tools/run_e07b_st_andrews.py` | مراحل features/train/report |
+| `docs/phase3/tier2_triage.md` | تقييم الـ7 روابط + الـdecision matrix + نتايج E07b |
+| `experiments/E07b/` + `data/processed/st_andrews/` | الأدلة كاملة |
+
+### 9.4 قرارات مقفولة
+
+1. **Image-derived features معلنة** في كل صف/artifact — مش ادعاء raw IQ.
+2. **Trial-disjoint** في كل split — مفيش صورة من تسجيل في train وتاني في test.
+3. الـSciDB الاتنين (DroneRFc-MM · Radar-acoustic) وMMA-UAV وTSMS: **not now** — مسبب لكل واحد في `tier2_triage.md`.
+4. PRE-GATE زي E07 — `official_signoff=false` لحد S10.
+
+### 9.5 الاختبارات
+
+**330** (الـE07 كله) + **10** St Andrews = **340 passed** قبل تسليم Tier 2.
+
+**توقيع:** Tier 2 external validation مسلَّم (PRE-GATE) — 4,639 صورة · official 0.844 / grouped 0.684 · binary 0.914 · الـdomain gap (3 نطاقات ≠ 5G) في كل صف.

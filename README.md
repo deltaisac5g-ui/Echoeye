@@ -91,6 +91,20 @@ E07 بكلاسيكال baselines (dummy/logreg/RF/SVM) مع calibration وcluste
 PRE-GATE (`official_e07_signoff=false` لحد S10) · human 11 rows فقط · cadence ~10Hz غير منتظم ·
 مفيش CNN/PyTorch في Phase 3 · التقرير: [`docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf`](docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf).
 
+### Tier 2 — St Andrews / MathWorks external validation (E07b)
+
+تحقق خارجي على برنامج رادار تاني خالص: **24/94/207 GHz FMCW** — مهمة **drone/bird/clutter/noise**
+من **صور spectrograms منشورة** (51,032 صورة؛ image-derived features معلنة — الـraw `.dat` مش جوه الـsubset).
+
+| التقييم (RF four-class) | Macro-F1 | 95% CI |
+|---|---:|---|
+| Official split بتاعهم (trial-disjoint) | **0.844** | 0.672–0.981 |
+| Grouped-by-trial re-split | **0.684** | 0.528–0.898 |
+| Binary drone-vs-rest (RF) | **0.914 / 0.891** | official / grouped |
+
+التقييم الكامل للـ7 روابط (ليه كل واحدة اتقبلت/اترفضت): [`docs/phase3/tier2_triage.md`](docs/phase3/tier2_triage.md).
+الأدلة: `experiments/E07b/` + `data/processed/st_andrews/`. الفرع: `phase3/s9-st-andrews`.
+
 
 ## هيكل المجلدات
 
