@@ -16,3 +16,8 @@ results/*.tmp
 # Phase 2 rotor IQ records (large, regenerated deterministically)
 data/processed/rotor/*.h5
 experiments/E06/run_log.json
+
+# Phase 3 KTH — raw is already ignored; the spectra memmap is large and
+# regenerated deterministically by tools/run_e07_kth.py --stage features.
+data/processed/kth/spectra/*.npy
+experiments/E07/run_log.json
