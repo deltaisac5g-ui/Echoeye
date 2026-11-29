@@ -4,7 +4,9 @@ data/interim/
 # ملفات IQ الضخمة (كل ملف ~329MB — git هيرفضها) — بتتولد deterministic بنفس الـseed
 data/processed/iq.h5
 data/processed/iq_*.h5
-data/processed/tx_samples.npy
+# tx_samples.npy (~960KB) هو ملف تسليم S3 المعلن (HANDOVER_S3 §1) ومتتبع —
+# الاختبار test_shipped_tx_samples_match_regeneration بيتحقق إن المتتبع
+# مطابق لإعادة التوليد. كان متجاهَل بالغلط مع ملفات الـIQ الضخمة.
 # بيئة العمل
 .venv/
 __pycache__/
