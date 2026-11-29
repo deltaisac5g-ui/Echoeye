@@ -90,4 +90,4 @@ report = run_s8(
 - `pyarrow` مثبت وسلسلة IQ → RD → CFAR اشتغلت فعليًا على السجلات الحقيقية: `results/s8/real_iq_L2_os_report.json` (**6/6 blocks** كشف، RMSE range 0.85 m < 1.53 m) و`real_iq_L3_os_report.json` (**0/6 blocks** — هدف L3 لم يُكتشف في بوابة oracle المختبرة، قيد موثق).
 - Monte-Carlo: empirical Pfa 0.0116 مقابل تصميم 0.01 (`results/s8/s8_monte_carlo.json`)، و Pd = 1.0 عند SNR ≥ 10 dB.
 - لا يزال لا يوجد تسجيل no-target حقيقي، فـ Pfa "الضوضاء فقط" على IQ حقيقي لم تقس بعد.
-- مجموعة القبول الكاملة خضراء: **351 passed** (بما فيها اختبارات S9 الثلاثة).
+- مجموعة القبول الكاملة خضراء: **352 passed** (بما فيها اختبارات S9 الثلاثة).

@@ -13,7 +13,7 @@
 ```bash
 py -3.11 -m venv .venv && .venv/Scripts/activate
 pip install -r requirements.txt
-python -m pytest tests/ -v        # اختبارات القبول — كلها خضرا = المشروع سليم (351 حاليًا)
+python -m pytest tests/ -v        # اختبارات القبول — كلها خضرا = المشروع سليم (352 حاليًا)
 ```
 
 ## الحالة الحالية (Phase 0 → 3)
@@ -31,7 +31,7 @@ python -m pytest tests/ -v        # اختبارات القبول — كلها �
 | S9 Phase 1 Micro-Doppler | `src/echoeye/microdoppler/stft.py` + `features.py` + `data/processed/features.parquet` | ✅ STFT + centroid/bandwidth/entropy + AI evidence contract + domain gap — **16 اختبار** |
 | **S9 Phase 2 Rotor (E06)** | `src/echoeye/microdoppler/rotor.py` + `channel/synthesis.py` + `tools/run_e06_rotor.py` + `experiments/E06/` | ✅ **نموذج مراوح فيزيائي مدمج** في صدى S4 (افتراضيًا OFF) + `iq_rotor.h5` + S5 L1–L3 في `data/processed/rotor/` + E06 موسعة: **BW 207.63 vs 134.87 Hz (1.54×)** · **f_BPF مقاس 199.4 vs 200 theoretical** · RPM/pitch/radius sweeps · aliasing موثق — **23 + 8 اختبار** |
 | **S9 Phase 3 KTH/E07 (MEASURED, PRE-GATE)** | `src/echoeye/datasets/kth_audit.py` + `microdoppler/kth_features.py` + `kth_classify.py` + `tools/run_e07_kth.py` + `experiments/E07/` + `data/processed/kth/` | ✅ KTH **130 صف / 75,868 سيجمنت** · audit كامل + **split leakage 130/130** · **official macro-F1 0.950 / grouped-by-row 0.908** · ECE 0.012/0.006 · تقرير Phase 3 كامل — **38 اختبار** |
-| **الإجمالي: 351 اختبار قبول خضرا** (شامل Tier 2 St Andrews +10 · bug-hunt +11) | **⚠️ تشغيل:** `iq.h5` (~329MB) مش شامل في الـZIP — ولّده بـ`run_all.bat` أو `python src/echoeye/channel/synthesis.py const_v` ثم `python src/echoeye/realism/pipeline.py` · **KTH raw (1.5GB) مش في git** — نزّله بـ`python tools/download_kth.py` · **تحقق التسليم:** `python tools/verify_battery.py` يعيد التحقق من كل الهاشات والأرقام المقتبسة | |
+| **الإجمالي: 352 اختبار قبول خضرا** (شامل Tier 2 St Andrews +10 · bug-hunt +12) | **⚠️ تشغيل:** `iq.h5` (~329MB) مش شامل في الـZIP — ولّده بـ`run_all.bat` أو `python src/echoeye/channel/synthesis.py const_v` ثم `python src/echoeye/realism/pipeline.py` · **KTH raw (1.5GB) مش في git** — نزّله بـ`python tools/download_kth.py` · **تحقق التسليم:** `python tools/verify_battery.py` يعيد التحقق من كل الهاشات والأرقام المقتبسة | |
 | S10 Tracking/Dashboard · S11 Trust | — | 🔜 |
 
 ## S9 Phase 2 — Rotor Model (E06)
