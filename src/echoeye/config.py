@@ -1,6 +1,6 @@
 """S1 — Scene configuration loader and data-contract validation.
 
-Loads ``configs/scene.yaml`` (data contract #1 of the master plan) and enforces
+Loads ``configs/scene.yaml`` (data contract #1) and enforces
 the contract before anything downstream runs:
 
 - mandatory sections: scenario_id, seed, geometry (ENU), nr, channel, targets
@@ -20,7 +20,7 @@ from pydantic import BaseModel, BeforeValidator, Field, ValidationError
 # Default scene file shipped with the repo (override per experiment).
 DEFAULT_SCENE_PATH = Path(__file__).resolve().parents[2] / "configs" / "scene.yaml"
 
-# Top-level keys every scene must carry (master plan, data contract 2.4).
+# Top-level keys every scene must carry (data contract 2.4).
 REQUIRED_TOP_LEVEL_KEYS = ("scenario_id", "seed", "geometry", "nr", "channel", "targets")
 
 

@@ -1,5 +1,4 @@
 # E06 — Phase 2 rotor micro-Doppler experiment
-# Official reference: PLAN_COMPLETE.md (S9) + خطة_المراحل_2-5.md (Track C)
 # Every number has a unit; the source is SYNTHETIC (5G-NR simulator).
 experiment: E06-rotor-phase2
 scenario_id: S-0001
