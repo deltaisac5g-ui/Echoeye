@@ -161,6 +161,46 @@ def test_st_andrews_velocity_axis_length_matches_bins():
     assert v[0] == pytest.approx(sa.BANDS["207GHz"].v_max_mps)
 
 
+def test_inspector_accepts_published_row_shapes(tmp_path):
+    """Regression: the standalone inspector must handle the real record's
+    shapes — label as array(['D1']), side columns as (N, 1)."""
+    import importlib.util
+    import sys
+    from pathlib import Path as _Path
+
+    repo_root = _Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location(
+        "inspect_kth_npy", repo_root / "tools" / "inspect_kth_npy.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    shape = (5, 256)
+    segments = [
+        (np.random.default_rng(i).normal(size=shape) + 1j * np.random.default_rng(i).normal(size=shape)) * 1e-2
+        for i in range(3)
+    ]
+    matrix = np.concatenate([s.reshape(-1, 1) for s in segments], axis=1)
+    arr = np.empty((1, 6), dtype=object)
+    arr[0] = [
+        np.asarray(["D1"]),                      # label wrapped in an array
+        matrix,
+        np.full((3, 1), 62.26),                  # (N, 1) range
+        np.asarray([[0.04], [0.14], [0.24]]),    # (N, 1) time
+        np.asarray([[1], [3], [1]], dtype=np.uint8),  # (N, 1) split
+        np.zeros((3, 1), dtype=np.uint8),        # (N, 1) edge
+    ]
+    path = tmp_path / "kth_real_shape.npy"
+    np.save(path, arr, allow_pickle=True)
+
+    summary = mod.inspect(path, max_rows=1)
+    assert summary["rows_inspected"] == 1
+    assert summary["total_segments"] == 3
+    assert summary["labels_by_segment"] == {"D1": 3}
+    assert summary["range_m"]["mean"] == 62.26
+    assert summary["splits_by_segment"] == {"1": 2, "3": 1}
+
+
 def test_st_andrews_image_features_reject_zero_energy():
     band = sa.BANDS["24GHz"]
     db = np.full((256, 8), -np.inf)

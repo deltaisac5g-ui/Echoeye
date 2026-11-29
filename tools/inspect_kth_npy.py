@@ -54,12 +54,18 @@ def inspect(path: Path, max_rows: int | None = None) -> dict:
 
     for row in rows:
         label, segments, range_m, t_sec, split, edge = row
-        label = str(label)
+        # the published record stores the label as a one-element array and
+        # the side columns as (N, 1) — normalise exactly like kth._parse_row
+        if isinstance(label, np.ndarray):
+            if label.size != 1:
+                raise ValueError(f"row label must be a single string, got shape {label.shape}")
+            label = label.ravel()[0]
+        label = str(label).strip()
         labels[label] += int(np.shape(segments)[1])
         segment_counts.append(int(np.shape(segments)[1]))
         segment_lengths[int(np.shape(segments)[0])] += 1
 
-        ranges.append(float(range_m))
+        ranges.extend(np.asarray(range_m, dtype=float).ravel().tolist())
         t = np.asarray(t_sec, dtype=float).ravel()
         if t.size > 1:
             time_steps.extend(np.diff(t).tolist())
