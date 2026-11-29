@@ -1,5 +1,5 @@
 @echo off
-rem  EchoEye - full pipeline: venv -> S4 parent -> S5 ladder -> 292 tests -> S6..S9 demos -> E06 rotor
+rem  EchoEye - full pipeline: venv -> S4 parent -> S5 ladder -> 351 tests -> S6..S9 demos -> E06 rotor
 setlocal
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
@@ -20,7 +20,7 @@ if not exist "data\processed\iq_L2.h5" (
     echo [EchoEye] running the S5 realism ladder iq_L1/L2/L3.h5 ...
     ".venv\Scripts\python.exe" src\echoeye\realism\pipeline.py
 )
-echo [EchoEye] acceptance suite - 292 tests ...
+echo [EchoEye] acceptance suite - 351 tests ...
 .venv\Scripts\python.exe -m pytest tests/ -v
 if errorlevel 1 exit /b 1
 echo [EchoEye] S6 demo tour ...

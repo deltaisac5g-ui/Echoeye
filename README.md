@@ -111,8 +111,8 @@ PRE-GATE (`official_e07_signoff=false` لحد S10) · human 11 rows فقط · ca
 | المجلد | الغرض |
 |---|---|
 | `configs/` | سيناريوهات `scene.yaml` (كل تجربة بملف واحد موحد بـseed ثابت) |
-| `src/echoeye/` | الكود: `motion/` `nr/` `channel/` `dsp/` `microdoppler/` `track/` `security/` |
-| `data/` | `raw/` (غير قابل للتعديل) · `interim/` · `processed/` · `manifests/` |
+| `src/echoeye/` | الكود: `motion/` `nr/` `channel/` `dsp/` `microdoppler/` `datasets/` `detection/` `realism/` — (`track/` و`security/` هما S10/S11، لسه) |
+| `data/` | `raw/` (غير قابل للتعديل) · `processed/` · `manifests/` شاغرة — الـmanifests الفعلية جوه `experiments/*/manifest.json` |
 | `experiments/` | تجارب E01–E11 (config + metrics + figures + manifest) |
 | `results/` | مخرجات كل تجربة |
 | `apps/` | الداشبورد (S10) |
@@ -136,4 +136,4 @@ for the S7 interface, commands, validation and limitations.
 - Run the S8 unit tests: `python -m pytest tests/test_s8_cfar.py -v`.
 - Run the real-IQ S8 evaluation: `python tools/run_s8_iq.py --level L2 --method os`.
 - Evaluate cluttered L3 separately: `python tools/run_s8_iq.py --level L3 --method os`.
-- Read `REPORT_S8_AR.md` for measured results and limitations. In particular, the L3 target was not detected in the tested oracle gate; a no-target capture and the L0 parent `iq.h5` are not included, so real noise-only Pfa and the complete upstream test suite remain unverified.
+- Measured results and limitations: `results/s8/` (`real_iq_L2_os_report.json` — 6/6 blocks detected · `real_iq_L3_os_report.json` — **0/6 blocks**: the L3 target was not detected in the tested oracle gate, documented limitation) + `HANDOVER_S8.md` for the contract. A dedicated no-target capture is still missing, so a real noise-only Pfa on real IQ remains unmeasured (Monte-Carlo Pfa 0.0116 vs design 0.01 is the measured proxy).
