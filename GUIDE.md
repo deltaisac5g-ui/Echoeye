@@ -3,9 +3,10 @@
 إزاي تستخدم الدليل: ده المرجع اليومي للشغل جوه `final project/`. قبل أي مرحلة جديدة اقرأ
 قسمها هنا. المرجع التفصيلي: `PLAN_COMPLETE.md` (ملف الخطة الكاملة — بيتوزع من قايدة الفريق بشكل منفصل).
 
-> **الحالة الحالية (2026-11-28):** S1–S9 + **S9 Phase 2 (Rotor)** + **S9 Phase 3 (KTH/E07)** مقفولة — **330 اختبار قبول خضرا**
-> (292 + 10 KTH audit + 10 KTH features + 18 KTH classify).
+> **الحالة الحالية (2026-11-29):** S1–S9 + **S9 Phase 2 (Rotor)** + **S9 Phase 3 (KTH/E07 + Tier 2 St Andrews/E07b)** مقفولة — **351 اختبار قبول خضرا**
+> (330 + 10 St Andrews + 11 bug-hunt).
 > الجاي: S10 (Tracking/Dashboard) ثم S11 (Trust). Phase 3 S9 = KTH 77 GHz FMCW (MEASURED, PRE-GATE) — مفيش CNN/PyTorch.
+> 🔍 قبل التسليم أو بعد أي regen: `python tools/verify_battery.py` — 68 فحص مستقل (هاشات + كل رقم مقتبس).
 > ⚠️ قبل أول pytest: `data/processed/iq.h5` (~329MB) مش شامل في الـZIP — انسخه من حزمة S4
 > أو ولّده من `synthesis.py` (موثق في `HANDOVER_S5.md`). KTH raw (1.5GB) مش في git — نزّله بـ`tools/download_kth.py`.
 
