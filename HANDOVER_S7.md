@@ -37,11 +37,11 @@ S7 range_doppler.py ──(خريطة RD بمحاور أمتار/هرتز + تق
 | **معادلة**: `ΔfD ≈ 1/TCPI` | `RangeDopplerMap.delta_doppler_hz` | `test_doppler_resolution_matches_the_plan_bound` | **5.000 Hz** (1/0.2s) |
 | **معادلة**: `CPI sweep 50/100/200 ms` | `measure_smearing` (CPI sweep في demo) | `test_cpi_smearing_grows_with_integration_length` | ΔfD: 20→10→5 Hz |
 | **قياس**: `smearing` | `measure_smearing` (range_bin_width_3db) | `test_cpi_resolution_scales_as_one_over_t` | 1/T law مثبت |
-| **قبول**: `قمة الهدف داخل bin صحيح ±1` | `RangeDopplerMap.peak` | `test_map_peak_doppler_matches_s6_oracle` + `test_map_peak_range_matches_s6_oracle` | \|Δrange\|=0.07m, \|ΔDoppler\|=1.98Hz |
+| **قبول**: `قمة الهدف داخل bin صحيح ±1` | `RangeDopplerMap.peak` | `test_map_peak_doppler_matches_s6_oracle` + `test_map_peak_range_matches_s6_oracle` | \|Δrange\|=0.07m, \|ΔDoppler\|=0.52Hz |
 | **قبول**: `هدفان ينفصلان عند BW كافي` | `range_doppler_map` على مجموعتين | `test_two_targets_separate_when_bw_sufficient` | peakان منفصلان |
 | **قبول**: `محاور أمتار/هرتز` | `range_axis` + `doppler_axis` | `test_range_axis_is_in_metres` + `test_doppler_axis_is_in_hertz` | metres/Hz بالظبط |
 | **مهمة**: `جهّز windowing` | `apply_window_2d` (Hann افتراضيًا) | `test_windowing_does_not_move_the_peak` + `test_apply_window_2d_*` | peak في نفس الـ bin |
-| **قانون ص29**: `Doppler بعد المزامنة` | الـ map على الـsynced rows → peak Doppler = fd_hz | `test_map_peak_doppler_matches_s6_oracle` | +182.50 Hz vs +180.52 Hz (key) |
+| **قانون ص29**: `Doppler بعد المزامنة` | الـ map على الـsynced rows → peak Doppler = fd_hz | `test_map_peak_doppler_matches_s6_oracle` | +180.00 Hz vs +180.52 Hz (key) |
 | **تسليم**: `S8: خريطة RD (مصفوفة + محاور)` | `RangeDopplerMap` (dataclass كامل) | `test_map_shape_is_doppler_then_range` | (200, 1632) complex |
 | **تسليم**: `S6 → S7: Ĥ + NMSE + تقرير جودة` | `channel_estimate_model` (S6) → `range_doppler_map` (S7) | `test_oracle_range_doppler_round_trips_the_synthesizer` | loopback ≡ oracle |
 | **SEC-3**: `signal_health` | حقل موروث في `s7_metrics.json` | report contract test | inherited from S6 |
@@ -55,7 +55,7 @@ S7 range_doppler.py ──(خريطة RD بمحاور أمتار/هرتز + تق
 | `ΔR ≈ c/(2B) ≈ 1.5 m` (بقيمة NVIDIA الحقيقية 97.92 MHz) | `delta_range_m = c/(2·B_eff)`, `B_eff = N_pilots · pilot_spacing = 1632·60kHz = 97.92 MHz` → **1.531 m** | ✅ |
 | `ΔfD ≈ 1/TCPI` | `delta_doppler_hz = 1/(N·dt)`, `T_CPI = N·dt` (مش `(N−1)·dt` — اكتشاف وإصلاح bug) → **5.000 Hz** | ✅ |
 | `CPI sweep 50/100/200 ms` + `قياس smearing` | `measure_smearing` + CPI sweep في الـdemo (50→20Hz, 100→10Hz, 200→5Hz) | ✅ |
-| **`قبوله: قمة الهدف داخل bin صحيح ±1`** | peak (range=+42.86m, Doppler=+182.50Hz) vs oracle (dl=+42.94m, fd=+180.52Hz) → Δrange=0.07m < 1.53m, ΔDoppler=1.98Hz < 5Hz | ✅ |
+| **`قبوله: قمة الهدف داخل bin صحيح ±1`** | peak (range=+42.86m, Doppler=+180.00Hz) vs oracle (dl=+42.94m, fd=+180.52Hz) → Δrange=0.07m < 1.53m, ΔDoppler=0.52Hz < 5Hz | ✅ |
 | `هدفان ينفصلان عند BW كافي` | test على synthetic two-tone → peakان منفصلان | ✅ |
 | `محاور أمتار/هرتز` | `range_m` (متاح من `dl_m` أو c·τ) و `doppler_hz` (1/(N·dt)) | ✅ |
 | `جهّز windowing` | Hann افتراضيًا على المحورين (range + slow-time) — قمع sidelobes موثق | ✅ |
@@ -172,3 +172,19 @@ python tools/demo_s7_range_doppler.py
 - **الصورة**: `data/processed/s7_rd_map.png`
 
 قاعدة ذهبية للمناقشة: أي سؤال إجابته مش عندك → قول: "ده documented في ملف الخطة تحت بند كذا" أو "دي فجوة معروفة وموثقة" — الصدق الموثق أقوى من اجابة ملفقة 💪.
+
+## تحديث 2026-11-29 — إصلاح محور الدوبلر (bug-hunt الشامل)
+
+الفحص الشامل للمشروع (bug-hunt) اكتشف إن `doppler_axis` كانت بترقّم bins الدوبلر بإزاحة **نص bin** لكل CPI زوجي (200 صف): الـDC كان بيتقرأ **+2.5 Hz** بدل 0 Hz — تسمية متناقضة مع docstring الموديول نفسه ("[−N/2, +N/2)"). الإصلاح: `np.fft.fftshift(np.fft.fftfreq(n, d=dt))` (المرجع القياسي لكل parity) + نفس التعميم لـ`delay_bins`.
+
+**الأثر على الأرقام المقاسة (كلها اتولدت من جديد):**
+
+| القياس | قبل | بعد |
+|---|---:|---:|
+| محور الدوبلر | ±497.5 Hz (الـDC نص bin) | **−500 / +495 Hz** (DC على bin بالظبط) |
+| peak Doppler vs key | +182.50 Hz (Δ1.98 Hz) | **+180.00 Hz (Δ0.52 Hz)** |
+| RMSE دوبلر real-IQ L2 (run_s8_iq) | 2.25 Hz | **1.52 Hz** |
+| `cpi_ms` في real-IQ reports | كان بيحط عدد الصفوف (200) | **200.0 ms** محسوبة من dt الفعلي |
+
+- `s7_rd_map.png` كان بيفشل صامتًا (NameError `rd_12` بيتبلع في try/except) — اتصلح والرسمة بتتكتب فعليًا دلتي.
+- الخريطة نفسها (الـpower bins) **ما اتغيرتش** — الإصلاح في تسمية المحور بس؛ كل البوابات فاضلة خضرا، واختبار `test_doppler_axis_is_in_hertz` اتحدث ليقفل السلوك الصحيح (DC على bin بالظبط + span ‏[−500, +495]).

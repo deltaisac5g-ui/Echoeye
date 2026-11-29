@@ -119,7 +119,7 @@ PRE-GATE (`official_e07_signoff=false` لحد S10) · human 11 rows فقط · ca
 | `tools/` | سكربتات التشغيل والمراجعة |
 | `tests/` | اختبارات القبول لكل مرحلة |
 
-📖 **دليل البداية الكامل: [GUIDE.md](GUIDE.md)**
+📖 **دليل البداية الكامل: [GUIDE.md](GUIDE.md)** · 🐞 **المشاكل المعروفة وبنود القرار: [KNOWN_ISSUES.md](KNOWN_ISSUES.md)**
 
 
 ## S8 — CFAR Detection & Metrics
