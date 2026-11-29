@@ -514,17 +514,30 @@ sizes = [(t, (REPO / t).stat().st_size) for t in tracked if (REPO / t).exists()]
 big = [(t, s) for t, s in sizes if s > 20 * 1024 * 1024]
 check("no tracked file > 20MB", not big, str(big[:5]))
 
-PASSWORD = b"Sa94?+NuV<2"
+# The archive password must never live in a tracked file — including this
+# one. Read it from the authors' untracked README (its only sanctioned
+# home) and sweep tracked files for it; skip cleanly on a fresh checkout
+# where data/raw/ is absent.
+PASSWORD = None
+_readme = REPO / "data/raw/st_andrews/codes/MathWorks-Radar-Drone-Project-main/README.md"
+if _readme.exists():
+    import re
+    _m = re.search(r"password is `([^`]+)`",
+                   _readme.read_text(encoding="utf-8", errors="ignore"))
+    PASSWORD = _m.group(1).encode() if _m else None
 leaks = []
-for t, s in sizes:
-    if s > 8 * 1024 * 1024:
-        continue
-    try:
-        if PASSWORD in (REPO / t).read_bytes():
-            leaks.append(t)
-    except OSError:
-        pass
-check("archive password absent from all tracked files", not leaks, str(leaks[:5]))
+if PASSWORD:
+    for t, s in sizes:
+        if s > 8 * 1024 * 1024:
+            continue
+        try:
+            if PASSWORD in (REPO / t).read_bytes():
+                leaks.append(t)
+        except OSError:
+            pass
+    check("archive password absent from all tracked files", not leaks, str(leaks[:5]))
+else:
+    print("  SKIP  archive password check (authors' README not present on this checkout)")
 
 branch = subprocess.run(["git", "-C", str(REPO), "branch", "--show-current"],
                         capture_output=True, check=True).stdout.decode().strip()
