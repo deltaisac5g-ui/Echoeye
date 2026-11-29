@@ -317,3 +317,16 @@ MathWorks — 3 نطاقات FMCW حقيقية (**24 / 94 / 207 GHz** — Blunde
 **330** (الـE07 كله) + **10** St Andrews = **340 passed** قبل تسليم Tier 2.
 
 **توقيع:** Tier 2 external validation مسلَّم (PRE-GATE) — 4,639 صورة · official 0.844 / grouped 0.684 · binary 0.914 · الـdomain gap (3 نطاقات ≠ 5G) في كل صف.
+
+---
+
+## 10) جودة Phase 3 — bug-hunt + verification battery (2026-11-29)
+
+فحص جودة شامل قبل التسليم (skills: bug-hunt + verify):
+
+- **11 اختبار bug-hunt هجومي** جديد (`tests/test_s9_phase3_bughunt.py`): فحص السلوك المتطرف — bootstrap ناقص الفئات، truth بأغلبية مختلطة، ECE عند ثقة 1.0، truth ثابت، grayscale degenerate، ألوان خارج الـLUT، عينات صفرية، حلّ الـsoft-vote الموثق.
+- **إصلاحان تحصينيان:** `scikit-learn>=1.4,<1.11` (يثبت `SVC(probability=True)`) · `run_e07b --stage features` بيتحقق من MD5 الأرشيف قبل أي استخراج.
+- **وثيقتان سلوكان معلنان** (مش bugs): الـmeasurement-level بيستخدم **soft vote** (متوسط الاحتمالات) وقد يخالف أغلبية السيجمنتات · macro-F1 بيحسب الفئة الغايبة صفرًا (zero_division=0) — وكل الـsplits المنشورة فيها كل الفئات (support ظاهر في كل تقرير).
+- **Verification battery** (سكريبت مستقل): كل هاش في `E07/manifest.json` و`E07b/manifest.json` **متطابق بايت-ببايت** · هاش عقد KTH وSt Andrews متطابق · كل الأرقام المقتبسة في HANDOVER/README/triage **مطابقة لـmetrics.json** · مفيش ملف من `data/raw/` متتبع · مفيش ملف متتبع فوق 20MB · مفيش باسورد الأرشيف في أي ملف متتبع.
+
+**الحالة النهائية:** 351 اختبار أخضر (340 سابق + 11 bug-hunt) · كل الأدلة متحققة · جاهز للتسليم والـpush.

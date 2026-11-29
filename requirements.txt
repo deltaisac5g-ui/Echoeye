@@ -11,5 +11,5 @@ filterpy>=1.4.5
 streamlit>=1.32
 plotly>=5.20
 matplotlib>=3.8          # E06 figures + S7/S8 demo plots (Agg backend)
-scikit-learn>=1.4        # E07 KTH baselines + calibration (S9 Phase 3)
+scikit-learn>=1.4,<1.11   # E07/E07b baselines + calibration (S9 Phase 3); <1.11 keeps SVC(probability=True)
 pytest>=8.0

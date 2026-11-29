@@ -35,6 +35,7 @@ from sklearn.base import clone
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from echoeye.datasets import kth_audit  # noqa: E402  (md5 helper)
 from echoeye.datasets import standrews as sa  # noqa: E402
 from echoeye.microdoppler import kth_classify as kc  # noqa: E402
 
@@ -112,6 +113,18 @@ def _save(fig, path: Path) -> None:
 # ---------------------------------------------------------------------------
 def run_features(config: dict[str, Any]) -> dict[str, Any]:
     dataset = config["dataset"]
+    archive = _resolve(dataset.get("archive", ""))
+    expected_md5 = dataset.get("archive_md5")
+    if archive.is_file() and expected_md5:
+        actual = kth_audit.md5sum(archive)
+        if actual != expected_md5:
+            raise ValueError(f"archive MD5 mismatch: expected {expected_md5}, got {actual}")
+        print(f"[features] archive MD5 OK {actual}")
+    elif not archive.is_file():
+        raise FileNotFoundError(
+            f"{archive} not found — download it from Zenodo 18553708 and extract "
+            "with the password published in the project README"
+        )
     root = _resolve(dataset["root"])
     processed = _resolve(config["paths"]["processed"])
     result = sa.build_contract(

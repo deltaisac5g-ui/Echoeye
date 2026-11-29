@@ -390,7 +390,13 @@ def classification_metrics(
     y_prob: np.ndarray,
     classes: Sequence[str],
 ) -> dict[str, Any]:
-    """All segment-level numbers, with per-class support and calibration."""
+    """All segment-level numbers, with per-class support and calibration.
+
+    Documented sklearn semantics: a class listed in ``classes`` but absent
+    from ``y_true`` contributes F1 = 0 (``zero_division=0``) to the macro
+    average. Every split published by E07/E07b contains all classes, and the
+    per-class ``support`` field makes any absence visible either way.
+    """
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
     y_prob = np.asarray(y_prob, dtype=float)
