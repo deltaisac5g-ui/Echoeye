@@ -194,7 +194,7 @@ python -m pytest tests/ -q          # 292 passed
 | `experiments/E07/` | config + metrics + 10 figures + limitations + model_card + manifest + predictions |
 | `data/processed/kth/` | audit + manifest + kth_features.parquet (75,868×43) + spectra memmap + contract |
 | `tests/test_s9_kth_audit.py` · `test_s9_kth_features.py` · `test_s9_kth_classify.py` | **38 اختبار جديد** |
-| `docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf/.docx` | تقرير Phase 3 كامل (15 صفحة PDF) + المصدر MD والـfigures |
+| `docs/phase3/phase3_report.md` | المصدر النصي لتقرير Phase 3 — **الـPDF/.docx المبنيين والـfigures بيوزعوا منفصلين** (قرار صاحبة المشروع 2026-11-29، مش جزء من الحزمة) |
 
 ### 8.2 الداتا والأمان
 

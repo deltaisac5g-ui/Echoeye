@@ -1,16 +1,17 @@
 # S9 Phase 3 — KTH / E07 (MEASURED, PRE-GATE)
 
-This folder is the self-contained Phase 3 deliverable for the S9
-Micro-Doppler / STFT role.
+This folder is the Phase 3 deliverable for the S9 Micro-Doppler / STFT role.
+
+> **التقرير المبني والرسومات بتتوزع منفصلين** (قرار صاحبة المشروع 2026-11-29):
+> `S9_MicroDoppler_Phase3_Report_EN.pdf/.docx` + `figures_phase3/` مش جزء من
+> الحزمة — بتتبعت من مصدر منفصل. المصدر النصي `phase3_report.md` موجود هنا،
+> وروابط الـfigures جواه تشير لمجلد بيوزع بره الحزمة.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `S9_MicroDoppler_Phase3_Report_EN.pdf` | Full report (15 pages, XeLaTeX) |
-| `S9_MicroDoppler_Phase3_Report_EN.docx` | Word version of the same report |
-| `phase3_report.md` | Single-source Markdown report |
-| `figures_phase3/` | Figures referenced by the Markdown report |
+| `phase3_report.md` | Single-source Markdown report (built PDF/DOCX + figures distributed separately) |
 
 ## Headline numbers (random forest, full centre-cell features)
 
@@ -33,7 +34,7 @@ and is the number to quote for generalisation.
 - Raw size: 1,555,196,683 bytes; MD5 `01d66ba7b1ccc04477a9e69b2813f251`.
 - Evidence: `experiments/E07/` (metrics, figures, model card, manifest).
 - Contract: `data/processed/kth/kth_features.parquet` (75,868 × 43).
-- Revision: see the title page of the report.
+- Revision: see the title page of the distributed report.
 
 ## Status
 

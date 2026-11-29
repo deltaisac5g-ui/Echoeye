@@ -89,7 +89,7 @@ E07 بكلاسيكال baselines (dummy/logreg/RF/SVM) مع calibration وcluste
 
 **القيود:** 77 GHz FMCW monostatic ≠ 3.75 GHz passive bistatic 5G-NR (domain gap في كل صف) ·
 PRE-GATE (`official_e07_signoff=false` لحد S10) · human 11 rows فقط · cadence ~10Hz غير منتظم ·
-مفيش CNN/PyTorch في Phase 3 · التقرير: [`docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf`](docs/phase3/S9_MicroDoppler_Phase3_Report_EN.pdf).
+مفيش CNN/PyTorch في Phase 3 · التقرير المبني (PDF/DOCX) والرسومات **بيتوزعوا منفصلين** عن الحزمة (المصدر النصي: [`docs/phase3/phase3_report.md`](docs/phase3/phase3_report.md)).
 
 ### Tier 2 — St Andrews / MathWorks external validation (E07b)
 
