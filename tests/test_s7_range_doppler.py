@@ -157,16 +157,20 @@ def test_range_axis_uses_dl_m_when_supplied():
 
 
 def test_doppler_axis_is_in_hertz():
-    """doppler_axis returns Hz, centered at 0, with ΔfD = 1/(N·dt) spacing."""
+    """doppler_axis returns Hz, DC exactly at bin n//2, ΔfD = 1/(N·dt) spacing."""
     t = np.arange(200) * 1e-3            # 200 rows, 1 ms apart
     f = doppler_axis(200, t)
     assert f.size == 200
-    assert abs(f[100]) < 1e-9 or abs(f[99] + f[100]) < 1e-9   # DC at the centre
+    # For even n the shifted FFT puts DC at exactly index n//2 and the
+    # frequencies run [−N/2, +N/2−1]·Δf_D (2026-11-29 fix: the old
+    # (i − (n−1)/2) grid put DC halfway between bins and biased every
+    # readout by +Δf_D/2 — a span cannot be symmetric AND have DC on a
+    # bin centre for even n).
+    assert abs(f[100]) < 1e-9                              # DC at the centre bin
+    assert abs(f[0] - (-500.0)) < 1e-6 and abs(f[-1] - 495.0) < 1e-6
     # the bin width is 1/(200·1ms) = 5 Hz
     spacing = float(np.median(np.diff(f)))
     assert abs(spacing - 5.0) < 1e-6
-    # symmetric span
-    assert abs(f[0] + f[-1]) < 1e-6
 
 
 def test_doppler_axis_rejects_non_monotonic_time():

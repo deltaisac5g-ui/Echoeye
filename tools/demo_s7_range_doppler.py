@@ -216,14 +216,14 @@ def main() -> int:
         fig, ax = plt.subplots(figsize=(10, 6), constrained_layout=True)
 
         print("RANGE CHECK:")
-        print("Min:", rd_12.range_m.min())
-        print("Max:", rd_12.range_m.max())
-        print("First:", rd_12.range_m[0])
-        print("Last:", rd_12.range_m[-1])
+        print("Min:", rd_l2.range_m.min())
+        print("Max:", rd_l2.range_m.max())
+        print("First:", rd_l2.range_m[0])
+        print("Last:", rd_l2.range_m[-1])
 
         print("DOPPLER CHECK:")
-        print("Min:", rd_12.doppler_hz.min())
-        print("Max:", rd_12.doppler_hz.max())
+        print("Min:", rd_l2.doppler_hz.min())
+        print("Max:", rd_l2.doppler_hz.max())
 
         extent = [rd_l2.range_m[0], rd_l2.range_m[-1],
                   rd_l2.doppler_hz[-1], rd_l2.doppler_hz[0]]

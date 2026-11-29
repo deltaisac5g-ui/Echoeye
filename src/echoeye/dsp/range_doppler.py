@@ -150,8 +150,12 @@ def doppler_axis(n_doppler: int, t_sec: np.ndarray) -> np.ndarray:
     if dt <= 0.0:
         raise ValueError("t_sec must be strictly increasing for a Doppler axis")
     dfd = 1.0 / (n * dt)              # Doppler bin width (Hz)
-    bins = np.arange(n, dtype=float) - (n - 1) / 2.0   # centered bins
-    return bins * dfd
+    # Bin centres of the *shifted* FFT: for even n the DC bin sits exactly at
+    # index n//2 and the frequencies run [−N/2, +N/2−1]·Δf_D (the grid in the
+    # docstring above). numpy's own shifted fftfreq is the reference for both
+    # parities — a hand-rolled (i − (n−1)/2) grid puts DC halfway between bins
+    # for even n and biases every readout by +Δf_D/2.
+    return np.fft.fftshift(np.fft.fftfreq(n, d=dt))
 
 
 def doppler_to_velocity(f_doppler_hz: np.ndarray, fc_hz: float) -> np.ndarray:
@@ -296,7 +300,10 @@ def range_doppler_map(
     #    the plan equation). fftshift centres delay 0 in the middle.
     range_spec = np.fft.fftshift(
         np.fft.ifft(Ĥ_win, axis=1), axes=1)
-    delay_bins = np.arange(n_pilots, dtype=float) - n_pilots / 2.0
+    # Delay bins of the shifted IFFT — exact for both parities (identical to
+    # arange(n) − n/2 for the even n_pilots this contract ships; the old
+    # hand-rolled form was half a bin off for odd n).
+    delay_bins = np.fft.fftshift(np.fft.fftfreq(n_pilots, d=1.0 / n_pilots))
 
     # 3. Doppler axis: FFT along slow-time (the −j2πlq/L exponent).
     #    The slow-time samples are uniformly spaced (dt = median diff t_sec);

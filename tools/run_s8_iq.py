@@ -52,6 +52,9 @@ def run(level: str, method: str, pfa: float) -> dict:
     n_blocks = min(6, rows.shape[0] // n_cpi)
     if n_blocks < 1:
         raise ValueError("IQ record does not contain a complete 200-row CPI")
+    # CPI duration in ms — n_cpi is a ROW count; ms come from the record's
+    # own slow-time grid (all numbers carry units).
+    cpi_ms = n_cpi * float(np.median(np.diff(np.asarray(rec["t_sec"], dtype=float)))) * 1e3
 
     rows_out: list[dict] = []
     all_detections: list[dict] = []
@@ -159,7 +162,7 @@ def run(level: str, method: str, pfa: float) -> dict:
         "mode": str(rec.get("mode", "unknown")),
         "method": method,
         "design_pfa": float(pfa),
-        "cpi_ms": n_cpi,
+        "cpi_ms": round(cpi_ms, 6),
         "blocks_evaluated": n_blocks,
         "blocks_with_oracle_gated_detection": hit_blocks,
         "detection_block_rate": hit_blocks / n_blocks,
