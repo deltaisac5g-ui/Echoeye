@@ -1,0 +1,66 @@
+{
+  "file": "data\\raw\\KTH_77GHz_FMCW\\data_SAAB_SIRS_77GHz_FMCW.npy",
+  "file_size_bytes": 1555196683,
+  "md5": "01d66ba7b1ccc04477a9e69b2813f251",
+  "npy_header": {
+    "descr": "|O",
+    "shape": [
+      130,
+      6
+    ],
+    "fortran_order": true
+  },
+  "rows_inspected": 130,
+  "total_segments": 75868,
+  "segments_per_row": {
+    "min": 7,
+    "max": 4190,
+    "mean": 583.6
+  },
+  "segment_matrix_rows": {
+    "1280": 130
+  },
+  "labels_by_segment": {
+    "D5": 12093,
+    "D6": 11252,
+    "D3": 10212,
+    "D2": 9555,
+    "D4": 8735,
+    "D1": 6921,
+    "human_walk": 4529,
+    "black-headed gull": 4364,
+    "CR": 3280,
+    "seagull": 2550,
+    "human_run": 1499,
+    "seagull and black-headed gull": 440,
+    "heron": 387,
+    "pigeon": 32,
+    "raven": 19
+  },
+  "splits_by_segment": {
+    "1": 57868,
+    "2": 9000,
+    "3": 9000
+  },
+  "range_m": {
+    "min": 5.66,
+    "max": 194.34,
+    "mean": 42.986
+  },
+  "time_step_s": {
+    "median": 0.1,
+    "max": 43.3973,
+    "p95": 0.1032
+  },
+  "time_span_s": {
+    "min": 0.66,
+    "max": 424.79
+  },
+  "edge_segments": 67,
+  "rows_with_non_finite_samples": 0,
+  "pickle_globals_resolved": [
+    "numpy.core.multiarray._reconstruct",
+    "numpy.dtype",
+    "numpy.ndarray"
+  ]
+}
