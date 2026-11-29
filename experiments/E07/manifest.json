@@ -4,7 +4,7 @@
   "gate_status": "PRE_GATE_OWNER_DECISION",
   "official_e07_signoff": false,
   "domain_gap_note": "Domain gap: KTH is a 77 GHz FMCW monostatic radar with a mechanically scanned antenna; EchoEye is a 3.75 GHz passive bistatic 5G-NR radar. Same micro-Doppler physics, different radar — never claim equivalence.",
-  "git_commit": "5070d6b7edb19a0d82b11cd4af0f6aef0b28833d",
+  "git_commit": "261ab959469dfbaab98aabdf6f72878730dd6188",
   "environment": {
     "python": "3.11.9",
     "numpy": "2.4.6",
@@ -17,14 +17,14 @@
   "inputs": {
     "config": "2fa3f9de4d8e23f1f6d1b5010a4ede22f9fdf77acc7ec70910fecb46ade9204f",
     "raw": "e3caa44ae92a56561d05ab51426a71c05f5d7eebf153fc7480fb3409c18f528d",
-    "audit": "67acc3dc76a3e4a04e7d4fe295e34f4eb51255d1ae671d96c05e9639437b16ae",
+    "audit": "daff737d3eb4a32b0ce52f256488310d1ebf072394cd246fc4d9fbb496814046",
     "manifest": "cc4b3b78eda0b72141a30245840287d023fc131f9f0fd571e9800ecb5dc6e247",
     "features": "3816d3b2e0e6181da794775b440189d711dca7110a1231c58c6798c2dc77fbac",
     "spectra_index": "7491a89e93b589151a96ae4274e1b1f1978c81d9df583c5a85c5e55822375d63",
     "spectra": "8843536cf036782376a2b74e9bdd09f67b7bc67aa23ff137b609d28356620b10"
   },
   "outputs": {
-    "metrics": "76848237ca96c8142d197bc3291d92f0f2131becf3180d2f8f0e1f45260f220b",
+    "metrics": "a5ab18ad2ce97e3f0f55e396f42b8c8343c2aaa85cc984dc71e93926941537fc",
     "limitations": "fc7fe2699194840959e2f1ce7d13db6871559b40179c7709c51f379b6418c6b3",
     "model_card": "a6921392daa0c7fb5161247fbbeee10fa86759ad307d0260a5f996d1aeb6b4d7",
     "readme": "e1542068126f5c3b704d91b42c6ae5e068240e52e95270490583c93ea0a86a43",
@@ -41,7 +41,7 @@
     "predictions_predictions_grouped_three_rf_full": "5354558516b9526f3f64847eb9c9b333e94fd176a90413a741754169c3daabd0",
     "predictions_predictions_grouped_three_svm_full": "a7fcb7983ec010438b6651c290303cf026b08ce2fff27a6b5a842587d27cf888",
     "predictions_predictions_official_binary_rf_full": "bac9c189844f3cdb47648b65617dd5ce1c0a552b784b9c0c5e6057ab3dbfc2d8",
-    "predictions_predictions_official_three_rf_full": "2fb21b3f98815f484d1b4eee469927c19fa094c74c766596d8e395e40c1872f1",
+    "predictions_predictions_official_three_rf_full": "dbbff4981fb65aee1f2635815e6f8458a52d52adb6afa1ac5461b3072fd0dfaf",
     "per_class_ci.json": "474dc625f2e6dab55c0b4e10708f23cd760f33ab8bb09409c483ece7e8b69fcd",
     "grouped_three_svm_full.json": "bb63728219f8ac3a9844406112de8e827505c9fb240952b0288f58331236ebfc"
   }

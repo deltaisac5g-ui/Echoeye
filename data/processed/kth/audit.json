@@ -7,7 +7,7 @@
   "official_e07_signoff": false,
   "domain_gap_note": "Domain gap: KTH is an active monostatic 77 GHz FMCW radar with a mechanically scanning antenna; EchoEye is a passive bistatic 5G-NR radar at 3.75 GHz. Same micro-Doppler physics, different radar — never claim equivalence.",
   "file": {
-    "path": "data\\raw\\KTH_77GHz_FMCW\\data_SAAB_SIRS_77GHz_FMCW.npy",
+    "path": "D:\\Data\\Notes\\Mariam\\G project\\EchoEye_s1-s9 final\\data\\raw\\KTH_77GHz_FMCW\\data_SAAB_SIRS_77GHz_FMCW.npy",
     "size_bytes": 1555196683,
     "md5": "01d66ba7b1ccc04477a9e69b2813f251",
     "npy_header": {
